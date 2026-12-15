@@ -1,0 +1,70 @@
+{
+  "results": [
+    {
+      "id": "V8-T1-01",
+      "result": "PASS",
+      "detail": "教师登录成功，URL=/teacher/exams",
+      "shot": null
+    },
+    {
+      "id": "V8-T1-02",
+      "result": "PASS",
+      "detail": "警告=解析提示（1） 有 4 题未识别到分值，已留空并高亮待填，请逐题补全 公式、图片与缺失分值不会被静默丢弃；请逐题核对后再启用版本。，待填标记=5，题分输入高亮=1",
+      "shot": "v08-t1-missing-score.png"
+    },
+    {
+      "id": "V8-T1-03",
+      "result": "PASS",
+      "detail": "校对页警告=解析提示（1） 检测到 2 张图片（公式/图形），未进入文本，请逐题核对题干 公式、图片与缺失分值不会被静默丢弃；请逐题核对后再启用版本。",
+      "shot": "v08-t1-formula-warning.png"
+    },
+    {
+      "id": "V8-T1-04",
+      "result": "PASS",
+      "detail": "上传扫描件即时提示=该 PDF 未检测到文本层（疑似扫描件或图片版），暂不支持；请上传可选中文字的 PDF 或 docx，仍停留列表=true",
+      "shot": "v08-t1-scanned-rejected.png"
+    },
+    {
+      "id": "V8-T4-01",
+      "result": "PASS",
+      "detail": "未选班级/未授权 disabled=true，仅选班级 disabled=true，授权后 disabled=false",
+      "shot": "v08-t4-publish-disabled.png"
+    },
+    {
+      "id": "V8-T3",
+      "result": "PASS",
+      "detail": "班级列表含高二(3)班与名单入口",
+      "shot": null
+    },
+    {
+      "id": "V8-T5",
+      "result": "PASS",
+      "detail": "监控页含考生状态=true",
+      "shot": "v08-t5-monitor.png"
+    },
+    {
+      "id": "V8-T6",
+      "result": "PASS",
+      "detail": "阅卷工作台渲染完成",
+      "shot": "v08-t6-grading.png"
+    },
+    {
+      "id": "V8-T7-01",
+      "result": "PASS",
+      "detail": "成绩页含成绩列表与导出区",
+      "shot": "v08-t7-results.png"
+    },
+    {
+      "id": "V8-T7-02",
+      "result": "PASS",
+      "detail": "成绩单 XLSX 导出完成，导出记录=2",
+      "shot": "v08-t7-export.png"
+    },
+    {
+      "id": "V8-A",
+      "result": "PASS",
+      "detail": "管理端 6 页渲染：/admin:true，/admin/org:true，/admin/accounts:true，/admin/audit:true，/admin/sampling:true，/admin/settings:true",
+      "shot": "v08-a4-audit.png"
+    }
+  ]
+}

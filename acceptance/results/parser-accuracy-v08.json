@@ -1,0 +1,743 @@
+{
+  "generatedAt": "2026-12-15T09:29:06.513Z",
+  "corpus": "acceptance/scripts/parser-accuracy.mts（全部虚构）",
+  "papers": 10,
+  "questions": 53,
+  "segmentationRate": 1,
+  "typeRate": 1,
+  "maxCorrectionSec": 100,
+  "thresholds": {
+    "segmentation": 0.95,
+    "type": 0.9,
+    "correctionSec": 300
+  },
+  "pass": true,
+  "results": [
+    {
+      "id": "C1",
+      "label": "标准卷：分节 + 分值 + 答案/解析",
+      "expectedCount": 6,
+      "parsedCount": 6,
+      "rows": [
+        {
+          "no": 1,
+          "anchor": "顺序表的存储地址",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 10,
+          "actualScore": 10,
+          "stem": "顺序表的存储地址计算方式是",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 2,
+          "anchor": "栈的操作特点",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 10,
+          "actualScore": 10,
+          "stem": "栈的操作特点是",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 3,
+          "anchor": "线性结构",
+          "expectedType": "multiple",
+          "actualType": "multiple",
+          "expectedScore": 10,
+          "actualScore": 10,
+          "stem": "下列属于线性结构的有",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 4,
+          "anchor": "队尾插入",
+          "expectedType": "judge",
+          "actualType": "judge",
+          "expectedScore": 5,
+          "actualScore": 5,
+          "stem": "队列允许在队尾插入、在队头删除。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 5,
+          "anchor": "度为 0 的结点",
+          "expectedType": "fill",
+          "actualType": "fill",
+          "expectedScore": 10,
+          "actualScore": 10,
+          "stem": "二叉树中度为 0 的结点称为____；深度为 4 的满二叉树共有____个结点。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 6,
+          "anchor": "快速排序的基本思想",
+          "expectedType": "analysis",
+          "actualType": "analysis",
+          "expectedScore": 15,
+          "actualScore": 15,
+          "stem": "简述快速排序的基本思想。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        }
+      ],
+      "correctionSec": 20
+    },
+    {
+      "id": "C2",
+      "label": "手工编号 1、/（2）/②/④，题型混排",
+      "expectedCount": 4,
+      "parsedCount": 4,
+      "rows": [
+        {
+          "no": 1,
+          "anchor": "链表结点",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 5,
+          "actualScore": 5,
+          "stem": "链表结点之间的逻辑关系通过表示。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 2,
+          "anchor": "完全二叉树深度",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 5,
+          "actualScore": 5,
+          "stem": "具有 n 个结点的完全二叉树深度为。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 3,
+          "anchor": "f(n)=n²",
+          "expectedType": "fill",
+          "actualType": "fill",
+          "expectedScore": 5,
+          "actualScore": 5,
+          "stem": "已知 f(n)=n²+3n+2，则 f(n)=O(____)。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 4,
+          "anchor": "循环队列",
+          "expectedType": "judge",
+          "actualType": "judge",
+          "expectedScore": 5,
+          "actualScore": 5,
+          "stem": "判断：循环队列可以解决顺序队列的假溢出问题。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        }
+      ],
+      "correctionSec": 20
+    },
+    {
+      "id": "C3",
+      "label": "分值缺失（不得默认 5 分）",
+      "expectedCount": 4,
+      "parsedCount": 4,
+      "rows": [
+        {
+          "no": 1,
+          "anchor": "O(n log n)",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 0,
+          "actualScore": 0,
+          "stem": "平均时间复杂度为 O(n log n) 的排序算法是：",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 2,
+          "anchor": "队列特点",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 0,
+          "actualScore": 0,
+          "stem": "下列属于队列特点的是：",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 3,
+          "anchor": "两个子结点",
+          "expectedType": "judge",
+          "actualType": "judge",
+          "expectedScore": 0,
+          "actualScore": 0,
+          "stem": "二叉树每个结点最多有两个子结点。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 4,
+          "anchor": "哈希表冲突",
+          "expectedType": "analysis",
+          "actualType": "analysis",
+          "expectedScore": 0,
+          "actualScore": 0,
+          "stem": "简述哈希表冲突的两种常用解决方法。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        }
+      ],
+      "correctionSec": 100
+    },
+    {
+      "id": "C4",
+      "label": "“第 N 题”编号",
+      "expectedCount": 4,
+      "parsedCount": 4,
+      "rows": [
+        {
+          "no": 1,
+          "anchor": "循环队列",
+          "expectedType": "judge",
+          "actualType": "judge",
+          "expectedScore": 0,
+          "actualScore": 0,
+          "stem": "循环队列可以解决假溢出。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 2,
+          "anchor": "栈是先进先出",
+          "expectedType": "judge",
+          "actualType": "judge",
+          "expectedScore": 0,
+          "actualScore": 0,
+          "stem": "栈是先进先出。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 3,
+          "anchor": "完全二叉树",
+          "expectedType": "judge",
+          "actualType": "judge",
+          "expectedScore": 0,
+          "actualScore": 0,
+          "stem": "完全二叉树可以用顺序存储。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 4,
+          "anchor": "快速排序",
+          "expectedType": "judge",
+          "actualType": "judge",
+          "expectedScore": 0,
+          "actualScore": 0,
+          "stem": "快速排序最坏时间复杂度为 O(n²)。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        }
+      ],
+      "correctionSec": 100
+    },
+    {
+      "id": "C5",
+      "label": "同一章节内混排单选/多选/填空/判断/简答",
+      "expectedCount": 5,
+      "parsedCount": 5,
+      "rows": [
+        {
+          "no": 1,
+          "anchor": "数组的说法",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 6,
+          "actualScore": 0,
+          "stem": "下列关于数组的说法正确的是",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": false
+        },
+        {
+          "no": 2,
+          "anchor": "线性结构",
+          "expectedType": "multiple",
+          "actualType": "multiple",
+          "expectedScore": 6,
+          "actualScore": 0,
+          "stem": "（多选）下列属于线性结构的有",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": false
+        },
+        {
+          "no": 3,
+          "anchor": "插入操作称为",
+          "expectedType": "fill",
+          "actualType": "fill",
+          "expectedScore": 6,
+          "actualScore": 0,
+          "stem": "填空题：栈的插入操作称为____。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": false
+        },
+        {
+          "no": 4,
+          "anchor": "先进先出结构",
+          "expectedType": "judge",
+          "actualType": "judge",
+          "expectedScore": 6,
+          "actualScore": 0,
+          "stem": "判断：队列是先进先出结构。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": false
+        },
+        {
+          "no": 5,
+          "anchor": "主要区别",
+          "expectedType": "analysis",
+          "actualType": "analysis",
+          "expectedScore": 6,
+          "actualScore": 0,
+          "stem": "简答：说明栈与队列的主要区别。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": false
+        }
+      ],
+      "correctionSec": 20
+    },
+    {
+      "id": "C6",
+      "label": "圈号编号 ①-⑥",
+      "expectedCount": 6,
+      "parsedCount": 6,
+      "rows": [
+        {
+          "no": 1,
+          "anchor": "顺序存储",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 3,
+          "actualScore": 3,
+          "stem": "线性表采用顺序存储时，逻辑相邻的元素物理位置",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 2,
+          "anchor": "栈的插入",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 3,
+          "actualScore": 3,
+          "stem": "栈的插入和删除操作在",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 3,
+          "anchor": "队列的删除",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 3,
+          "actualScore": 3,
+          "stem": "队列的删除操作在",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 4,
+          "anchor": "结点编号",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 3,
+          "actualScore": 3,
+          "stem": "完全二叉树的结点编号从",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 5,
+          "anchor": "解决冲突",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 3,
+          "actualScore": 3,
+          "stem": "哈希表解决冲突的方法不包括",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 6,
+          "anchor": "深度优先",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 3,
+          "actualScore": 3,
+          "stem": "图的深度优先遍历通常借助",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        }
+      ],
+      "correctionSec": 20
+    },
+    {
+      "id": "C7",
+      "label": "章节“每小题 N 分”统一下发分值",
+      "expectedCount": 5,
+      "parsedCount": 5,
+      "rows": [
+        {
+          "no": 1,
+          "anchor": "物理结构",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 2,
+          "actualScore": 2,
+          "stem": "下列属于物理结构的是",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 2,
+          "anchor": "时间复杂度取决于",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 2,
+          "actualScore": 2,
+          "stem": "算法的时间复杂度取决于",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 3,
+          "anchor": "逻辑结构",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 2,
+          "actualScore": 2,
+          "stem": "下列属于逻辑结构的是",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 4,
+          "anchor": "递归算法",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 2,
+          "actualScore": 2,
+          "stem": "递归算法必须包含",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 5,
+          "anchor": "稳定的是",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 2,
+          "actualScore": 2,
+          "stem": "下列排序算法中稳定的是",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        }
+      ],
+      "correctionSec": 20
+    },
+    {
+      "id": "C8",
+      "label": "全角括号编号（1）-（5）",
+      "expectedCount": 5,
+      "parsedCount": 5,
+      "rows": [
+        {
+          "no": 1,
+          "anchor": "栈是先进先出",
+          "expectedType": "judge",
+          "actualType": "judge",
+          "expectedScore": 4,
+          "actualScore": 4,
+          "stem": "栈是先进先出的线性表。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 2,
+          "anchor": "队列是先进先出",
+          "expectedType": "judge",
+          "actualType": "judge",
+          "expectedScore": 4,
+          "actualScore": 4,
+          "stem": "队列是先进先出的线性表。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 3,
+          "anchor": "两个子结点",
+          "expectedType": "judge",
+          "actualType": "judge",
+          "expectedScore": 4,
+          "actualScore": 4,
+          "stem": "二叉树每个结点最多有两个子结点。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 4,
+          "anchor": "查找时间",
+          "expectedType": "judge",
+          "actualType": "judge",
+          "expectedScore": 4,
+          "actualScore": 4,
+          "stem": "哈希表的查找时间一定是 O(1)。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 5,
+          "anchor": "邻接矩阵",
+          "expectedType": "judge",
+          "actualType": "judge",
+          "expectedScore": 4,
+          "actualScore": 4,
+          "stem": "图的邻接矩阵是对称矩阵。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        }
+      ],
+      "correctionSec": 20
+    },
+    {
+      "id": "C9",
+      "label": "分值标记带附加说明（3分，多选）",
+      "expectedCount": 4,
+      "parsedCount": 4,
+      "rows": [
+        {
+          "no": 1,
+          "anchor": "线性结构",
+          "expectedType": "multiple",
+          "actualType": "multiple",
+          "expectedScore": 3,
+          "actualScore": 3,
+          "stem": "下列属于线性结构的有",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 2,
+          "anchor": "非线性结构",
+          "expectedType": "multiple",
+          "actualType": "multiple",
+          "expectedScore": 3,
+          "actualScore": 3,
+          "stem": "下列属于非线性结构的有",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 3,
+          "anchor": "顺序存储优点",
+          "expectedType": "multiple",
+          "actualType": "multiple",
+          "expectedScore": 3,
+          "actualScore": 3,
+          "stem": "下列属于顺序存储优点的有",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 4,
+          "anchor": "链式存储优点",
+          "expectedType": "multiple",
+          "actualType": "multiple",
+          "expectedScore": 3,
+          "actualScore": 3,
+          "stem": "下列属于链式存储优点的有",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        }
+      ],
+      "correctionSec": 20
+    },
+    {
+      "id": "C10",
+      "label": "10 题综合卷（编号/分值/题型全覆盖）",
+      "expectedCount": 10,
+      "parsedCount": 10,
+      "rows": [
+        {
+          "no": 1,
+          "anchor": "顺序存储特点",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 2,
+          "actualScore": 2,
+          "stem": "下列属于顺序存储特点的是",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 2,
+          "anchor": "链式存储特点",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 2,
+          "actualScore": 2,
+          "stem": "下列属于链式存储特点的是",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 3,
+          "anchor": "栈的特点",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 2,
+          "actualScore": 2,
+          "stem": "栈的特点是",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 4,
+          "anchor": "队列的特点",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 2,
+          "actualScore": 2,
+          "stem": "队列的特点是",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 5,
+          "anchor": "完全二叉树的深度",
+          "expectedType": "single",
+          "actualType": "single",
+          "expectedScore": 2,
+          "actualScore": 2,
+          "stem": "完全二叉树的深度为",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 6,
+          "anchor": "线性结构",
+          "expectedType": "multiple",
+          "actualType": "multiple",
+          "expectedScore": 3,
+          "actualScore": 3,
+          "stem": "下列属于线性结构的有",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 7,
+          "anchor": "图存储结构",
+          "expectedType": "multiple",
+          "actualType": "multiple",
+          "expectedScore": 3,
+          "actualScore": 3,
+          "stem": "下列属于图存储结构的有",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 8,
+          "anchor": "都是线性结构",
+          "expectedType": "judge",
+          "actualType": "judge",
+          "expectedScore": 1,
+          "actualScore": 1,
+          "stem": "栈和队列都是线性结构。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 9,
+          "anchor": "二叉树是线性结构",
+          "expectedType": "judge",
+          "actualType": "judge",
+          "expectedScore": 1,
+          "actualScore": 1,
+          "stem": "二叉树是线性结构。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        },
+        {
+          "no": 10,
+          "anchor": "深度优先遍历",
+          "expectedType": "analysis",
+          "actualType": "analysis",
+          "expectedScore": 5,
+          "actualScore": 5,
+          "stem": "简述深度优先遍历与广度优先遍历的区别。",
+          "segmented": true,
+          "typeOk": true,
+          "scoreOk": true
+        }
+      ],
+      "correctionSec": 20
+    }
+  ]
+}

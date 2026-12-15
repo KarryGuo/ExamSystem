@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>在线考试系统 v0.8 全量验收报告</title>
+<style>
+:root{--navy:#0A1A2B;--navy2:#123A5A;--red:#B3261E;--ok:#1C6B4B;--warn:#8A5B00;--line:#DDE4EB;--bg:#EDF1F5;--muted:#5B6976}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#0F1A24;font:14px/1.7 "PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+main{max-width:1180px;margin:0 auto;background:#fff;padding:44px 54px 70px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+h1{font-size:30px;margin:0 0 6px}
+h2{font-size:20px;margin:38px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:15px;margin:24px 0 8px}
+p{margin:8px 0}
+.sub{color:var(--muted);font-size:13px}
+.eyebrow{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.banner{border:1px solid var(--line);border-left:4px solid var(--navy2);background:#F5F8FA;padding:14px 18px;margin:14px 0}
+.banner.red{border-left-color:var(--red);background:#FBF1F0}
+.banner.green{border-left-color:var(--ok);background:#F2F8F5}
+.banner.warn{border-left-color:#C9A227;background:#FDF9EE}
+table{width:100%;border-collapse:collapse;margin:10px 0 18px;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:8px 9px;vertical-align:top;text-align:left}
+th{background:#F5F8FA;font-weight:600;white-space:nowrap}
+code{font-family:ui-monospace,monospace;background:#F1F5F9;padding:1px 5px;border-radius:2px;font-size:12px;word-break:break-all}
+pre{background:#0A1A2B;color:#E8EEF4;padding:14px 16px;overflow:auto;font-size:12px;line-height:1.6}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--red);font-weight:700}.partial{color:var(--warn);font-weight:700}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.kpi div{border:1px solid var(--line);padding:14px 16px;background:#FBFCFD}
+.kpi b{display:block;font-family:ui-monospace,monospace;font-size:26px;line-height:1.2}
+.kpi span{font-size:12px;color:var(--muted)}
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.shots figure{margin:0;border:1px solid var(--line);background:#FBFCFD}
+.shots img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}
+.shots figcaption{padding:8px 10px;font-size:12px;color:var(--muted)}
+.small{font-size:12px;color:var(--muted)}
+ul{margin:8px 0 8px 20px;padding:0}
+li{margin:4px 0}
+@media(max-width:900px){main{padding:24px 18px}.kpi{grid-template-columns:repeat(2,1fr)}.shots{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow">EXAM SYSTEM · FULL ACCEPTANCE · v0.8 · 2026-12-15</div>
+<h1>在线考试系统 v0.8 全量验收报告</h1>
+<p class="sub">本版本在 v0.7-r1 基础上，修复验收报告剩余失败项（按钮置灰、45 分钟折算、解析准确率、S5 留场页、成绩导出），并重新执行全量功能走查、边界用例、解析准确率评估与容量测试。未修改需求说明与技术架构文档，也未放宽任何验收断言。</p>
+
+<div class="banner green">
+<b>结论：v0.7-r1 剩余失败项全部关闭；本轮 41 项验收用例全部 PASS，R-27 解析准确率达标，500/1000/2000 容量测试全部通过，全量测试 60/60、生产构建通过。</b>
+未发现新的阻断或严重问题。解析准确率目前基于 10 份合成样本（53 题）；真实教师试卷到位后需按同一脚本补测。
+</div>
+
+<div class="kpi">
+<div><b>5 / 5</b><span>本轮要求修复项完成</span></div>
+<div><b>41 / 41</b><span>验收用例通过（UI 28 + API 13）</span></div>
+<div><b>100% / 100%</b><span>合成样本切题 / 题型识别</span></div>
+<div><b>60 / 60</b><span>全量测试通过；构建通过</span></div>
+</div>
+
+<h2>1. 环境、数据与方法</h2>
+<table>
+<tr><th style="width:120px">项目</th><th>内容</th></tr>
+<tr><td>运行环境</td><td>Linux 单机；Vue 3 + Vite（5173）；Fastify API（3000，<code>TRUST_PROXY=true</code>）；解析/导出 Worker；PostgreSQL 17（embedded，55432）；Chromium 1440×900 与 390×844。</td></tr>
+<tr><td>测试数据</td><td>全部为虚构数据。新建 3 个功能场次（验收V8-短场次45分 / 验收V8-留场交卷B、留场交卷）与 3 个容量场次（验收V8-容量-500 / 1000 / 2000）；另复用既有的“线性代数 · 单元测验”已发布成绩场次。</td></tr>
+<tr><td>解析样本</td><td><code>acceptance/samples/</code>：标准卷、手工编号、圈号编号、全角括号编号、“第 N 题”、分值缺失、公式图片、Word 公式（OMML）、文字型 PDF、扫描件 PDF、.doc。本轮新增 <code>numbering-mixed.docx</code> 与 <code>formula-omml.docx</code>，由 <code>acceptance/scripts/gen-samples.py</code> 可重复生成。</td></tr>
+<tr><td>方法</td><td>Playwright 真实浏览器走查 + 真实 HTTP 会话 API 边界用例 + 数据库核对 + 解析合成语料评估 + 500/1000/2000 并发容量测试 + 全量单元/集成测试与生产构建。</td></tr>
+<tr><td>证据</td><td>截图见第 8 节与 <code>acceptance/shots/</code>；原始 JSON 见 <code>acceptance/results/</code>；验收脚本见 <code>acceptance/scripts/</code>。</td></tr>
+</table>
+
+<h2>2. 本轮修复与验证</h2>
+<table>
+<tr><th style="width:150px">修复项</th><th>实现</th><th style="width:74px">结果</th></tr>
+<tr><td>入口 / 须知 / 发布按钮置灰</td><td><code>Entry.vue</code> 增加 <code>formReady</code>：姓名、准考证号、口令全部非空才可提交；<code>Notice.vue</code> 的“开始答题”在未勾选须知时 <code>disabled</code>；<code>Exams.vue</code> 增加 <code>canPublish</code>：试卷版本、名称、开考时间、时长、参考班级、学校授权全部满足才点亮发布按钮。置灰使用既有 <code>.btn:disabled</code> 样式，服务端校验保持为第二道防线。</td><td class="pass">PASS</td></tr>
+<tr><td>45 分钟场次折算</td><td><code>packages/shared/src/windows.ts</code> 的 <code>scaled</code> 判定由 <code>&lt;45</code> 改为 <code>≤45</code>；<code>Notice.vue</code> 窗口标记由“短场次折算”改为明确的“已折算”。45 分钟场次窗口为禁交 15 分钟、停留 15 分钟。</td><td class="pass">PASS</td></tr>
+<tr><td>手工编号切题</td><td><code>parser.ts</code> 新增编号识别：<code>1.</code>/<code>1、</code>/<code>（2）</code>/<code>②</code>/<code>第 3 题</code>；并按题目内“填空 / 判断 / 多选 / 简答”标记覆盖章节题型，支持同一章节混排题型。</td><td class="pass">PASS</td></tr>
+<tr><td>公式 / 图片丢失提示</td><td>解析任务读取 docx 的 <code>word/document.xml</code> 与 <code>word/media/</code>，统计 OMML 公式与图片；PDF 统计图片对象。结果写入 <code>draft.parseWarnings</code>，校对页以红色“解析提示”列出，并提示“公式、图片与缺失分值不会被静默丢弃”。</td><td class="pass">PASS</td></tr>
+<tr><td>分值缺失不默认 5 分</td><td>移除 <code>?? 5</code> 默认值：未识别分值记为 0；校对页题分输入红框高亮、列表显示“待填分值”、页头显示待填题数；校验接口阻止启用并给出“未填写分值”的具体题号。</td><td class="pass">PASS</td></tr>
+<tr><td>扫描件上传同步拒绝</td><td><code>createPaperFromUpload</code> 在入库前提取 PDF 文本层，文本为空即返回 <b>422</b>，<code>details.reason=SCANNED_PDF_UNSUPPORTED</code>，提示“该 PDF 未检测到文本层（疑似扫描件或图片版），暂不支持”；不再先入队后异步失败。</td><td class="pass">PASS</td></tr>
+<tr><td>S5 留场页</td><td><code>statusOf()</code> 根据交卷时刻与场次停留窗口返回 <code>staySubmit</code>；<code>Submitted.vue</code> 在停留段交卷时显示“本场考试已交卷 · 留场等待”与留场提示，刷新和重新进入均保持。</td><td class="pass">PASS</td></tr>
+<tr><td>成绩导出（新发现并修复）</td><td>全量走查发现成绩页轮询只认 <code>status==='succeeded'</code>，而后端实际返回 <code>completed</code>，导致导出完成后不提示、不自动打开下载。已改为同时接受 <code>completed / succeeded</code>，并验证 4 种导出。</td><td class="pass">PASS</td></tr>
+</table>
+
+<h3>关键验证证据</h3>
+<table>
+<tr><th style="width:170px">验证点</th><th>结果</th></tr>
+<tr><td>入口空表单置灰</td><td>空表单 <code>disabled=true</code>；仅填姓名仍 <code>true</code>；三项填全后 <code>false</code>。（V8-S1-02）</td></tr>
+<tr><td>须知未勾选置灰 + 已折算</td><td>未勾选时开始按钮 <code>disabled=true</code>，窗口标记为“已折算”；勾选后按钮可用。（V8-S2-01/02）</td></tr>
+<tr><td>发布未授权置灰</td><td>未选班级、未授权 <code>disabled=true</code>；仅选班级仍 <code>true</code>；勾选学校授权后 <code>false</code>。（V8-T4-01）</td></tr>
+<tr><td>45 分钟窗口</td><td><code>scaled=true</code>，禁交 15 分钟、停留 15 分钟、强制收卷 = 开考 + 45 分钟。（V8-API-45）</td></tr>
+<tr><td>手工编号切题</td><td>4 题全部切出，题型 <code>single,single,fill,judge</code>，分值 5/5/5/5。（V8-API-MANUAL）</td></tr>
+<tr><td>分值缺失</td><td>4 题分值均为 0；警告“有 4 题未识别到分值”；校验阻止并逐题列出“未填写分值”。（V8-API-MISSING / V8-T1-02）</td></tr>
+<tr><td>公式 / 图片丢失</td><td>图片样本提示“检测到 2 张图片（公式/图形），未进入文本”；OMML 样本提示“检测到 2 处 Word 公式……请人工补全”。（V8-API-FORMULA-* / V8-T1-03）</td></tr>
+<tr><td>扫描件</td><td>上传 HTTP 422、reason=<code>SCANNED_PDF_UNSUPPORTED</code>，页面停留列表并显示明确不支持说明。（V8-API-SCANNED / V8-T1-04）</td></tr>
+<tr><td>S5 留场</td><td>停留段交卷后标题“本场考试已交卷 · 留场等待”，留场提示可见；刷新、重新进入保持；状态接口 <code>staySubmit=true</code>。（V8-S5-03/04/05 / V8-API-STAY）</td></tr>
+<tr><td>普通交卷 S5</td><td>非停留段交卷显示“本场考试已交卷”，不出现留场提示，步骤条高亮 S5。（V8-S5-01）</td></tr>
+</table>
+
+<h2>3. R-27 解析准确率</h2>
+<p>使用 <code>acceptance/scripts/parser-accuracy.mts</code> 对 10 份合成试卷、53 道题进行量化。口径：切题准确率同时要求题数一致且题干锚点命中；题型识别按题比对；单卷人工修正按保守耗时估算（基线 20 秒 + 缺失分值 20 秒/题 + 题型错误 15 秒/题 + 缺失题干 45 秒/题）。</p>
+<table>
+<tr><th>编号</th><th>样本</th><th>切题</th><th>题型</th><th>修正估算</th></tr>
+<tr><td>C1</td><td>标准卷：分节 + 分值 + 答案/解析</td><td>6 / 6</td><td>6 / 6</td><td>20s</td></tr>
+<tr><td>C2</td><td>手工编号 1、/（2）/②/④，题型混排</td><td>4 / 4</td><td>4 / 4</td><td>20s</td></tr>
+<tr><td>C3</td><td>分值缺失（不得默认 5 分）</td><td>4 / 4</td><td>4 / 4</td><td>100s</td></tr>
+<tr><td>C4</td><td>“第 N 题”编号</td><td>4 / 4</td><td>4 / 4</td><td>100s</td></tr>
+<tr><td>C5</td><td>同一章节混排单选/多选/填空/判断/简答</td><td>5 / 5</td><td>5 / 5</td><td>20s</td></tr>
+<tr><td>C6</td><td>圈号编号 ①-⑥</td><td>6 / 6</td><td>6 / 6</td><td>20s</td></tr>
+<tr><td>C7</td><td>章节“每小题 N 分”统一下发分值</td><td>5 / 5</td><td>5 / 5</td><td>20s</td></tr>
+<tr><td>C8</td><td>全角括号编号（1）-（5）</td><td>5 / 5</td><td>5 / 5</td><td>20s</td></tr>
+<tr><td>C9</td><td>分值标记带附加说明（3分，多选）</td><td>4 / 4</td><td>4 / 4</td><td>20s</td></tr>
+<tr><td>C10</td><td>10 题综合卷（编号/分值/题型全覆盖）</td><td>10 / 10</td><td>10 / 10</td><td>20s</td></tr>
+<tr><th>合计</th><th>10 份 / 53 题</th><th class="pass">100.0%</th><th class="pass">100.0%</th><th>最大 100s</th></tr>
+</table>
+<table>
+<tr><th style="width:240px">R-27 门槛</th><th style="width:100px">要求</th><th style="width:110px">实测</th><th>结论</th></tr>
+<tr><td>切题准确率</td><td>≥ 95%</td><td>100.0%</td><td class="pass">达标</td></tr>
+<tr><td>题型识别准确率</td><td>≥ 90%</td><td>100.0%</td><td class="pass">达标</td></tr>
+<tr><td>单卷人工修正</td><td>≤ 5 分钟</td><td>最大 100 秒（公式图片样本按 2 处公式 × 45 秒 + 基线估算为 110 秒）</td><td class="pass">达标</td></tr>
+</table>
+<div class="banner warn">
+<b>口径说明：</b>以上为合成样本结果。真实教师试卷（含真实排版、扫描质量与复杂公式）尚未到位；到位后需用同一脚本与同一阈值补测，当前结论不能替代真实试卷验收。
+</div>
+
+<h2>4. 全量功能走查</h2>
+<p class="small">本轮重新执行学生端、教师端与管理端全部主要页面与关键路径；下表中的 PASS 均有本轮截图或结果 JSON 支撑。</p>
+<table>
+<tr><th style="width:60px">编号</th><th style="width:130px">端 / 页面</th><th>检查项</th><th style="width:60px">结果</th><th>证据 / 说明</th></tr>
+<tr><td>V8-S1-01</td><td>学生 / 首页</td><td>考试列表与状态展示</td><td class="pass">通过</td><td>26 张考试卡片；<a href="shots/v08-s1-home.png">v08-s1-home.png</a></td></tr>
+<tr><td>V8-S1-02</td><td>学生 / 入口</td><td>空表单按钮置灰，填全后可用</td><td class="pass">通过</td><td>三态验证；<a href="shots/v08-s1-entry-filled.png">v08-s1-entry-filled.png</a></td></tr>
+<tr><td>V8-S1-03</td><td>学生 / 入口</td><td>错误口令统一提示且停留入口</td><td class="pass">通过</td><td>“信息不匹配，请核对后重试”</td></tr>
+<tr><td>V8-S2-01</td><td>学生 / 须知</td><td>未勾选置灰；45 分钟场次显示“已折算”</td><td class="pass">通过</td><td><a href="shots/v08-s2-notice-unchecked.png">v08-s2-notice-unchecked.png</a></td></tr>
+<tr><td>V8-S3-01</td><td>学生 / 答题页</td><td>桌面左右分栏、题目与答题卡渲染</td><td class="pass">通过</td><td>4 题答题卡；<a href="shots/v08-s3-exam-desktop.png">v08-s3-exam-desktop.png</a></td></tr>
+<tr><td>V8-S3-02</td><td>学生 / 答题页</td><td>修改答案自动保存、答题卡同步</td><td class="pass">通过</td><td>状态“已保存”，已作答 1 题；<a href="shots/v08-s3-autosave.png">v08-s3-autosave.png</a></td></tr>
+<tr><td>V8-S3-04</td><td>学生 / 答题页</td><td>刷新后答案与倒计时恢复</td><td class="pass">通过</td><td>计时差 1 秒，选中项保留</td></tr>
+<tr><td>V8-S3-08</td><td>学生 / 答题页</td><td>每次切屏弹提醒并计数</td><td class="pass">通过</td><td>当前 1 次；<a href="shots/v08-s3-switch-overlay.png">v08-s3-switch-overlay.png</a></td></tr>
+<tr><td>V8-S3-12</td><td>学生 / 答题页</td><td>站内弹窗不计切屏</td><td class="pass">通过</td><td>关闭交卷确认后仍为 1 次</td></tr>
+<tr><td>V8-RWD-01</td><td>学生 / 移动端</td><td>390×844 布局与答题卡抽屉</td><td class="pass">通过</td><td>横向溢出 0px；<a href="shots/v08-s3-mobile.png">v08-s3-mobile.png</a></td></tr>
+<tr><td>V8-S4-01</td><td>学生 / 交卷</td><td>确认弹层含已答/未答/标记统计</td><td class="pass">通过</td><td>提交 HTTP 200；<a href="shots/v08-s4-submit-confirm.png">v08-s4-submit-confirm.png</a></td></tr>
+<tr><td>V8-S5-01</td><td>学生 / 已交卷</td><td>普通交卷页状态与步骤条</td><td class="pass">通过</td><td>标题“本场考试已交卷”，无留场提示；<a href="shots/v08-s5-normal-submitted.png">v08-s5-normal-submitted.png</a></td></tr>
+<tr><td>V8-S5-03</td><td>学生 / 留场页</td><td>停留段交卷显示留场等待</td><td class="pass">通过</td><td><a href="shots/v08-s5-stay-submitted.png">v08-s5-stay-submitted.png</a></td></tr>
+<tr><td>V8-S5-04</td><td>学生 / 留场页</td><td>刷新后保持 S5 留场</td><td class="pass">通过</td><td>留场提示仍可见</td></tr>
+<tr><td>V8-S5-05</td><td>学生 / 留场页</td><td>重新进入回到 S5 而非入口</td><td class="pass">通过</td><td>URL <code>/submitted?status=submitted</code></td></tr>
+<tr><td>V8-S6</td><td>学生 / 成绩</td><td>成绩页按可见范围展示逐题得分与解析</td><td class="pass">通过</td><td><a href="shots/v08-s6-result.png">v08-s6-result.png</a></td></tr>
+<tr><td>V8-T1-01</td><td>教师 / 试卷</td><td>试卷列表、上传、校对页</td><td class="pass">通过</td><td>教师工作台正常渲染</td></tr>
+<tr><td>V8-T1-02</td><td>教师 / 校对</td><td>缺失分值高亮与校验阻止</td><td class="pass">通过</td><td>4 题待填；<a href="shots/v08-t1-missing-score.png">v08-t1-missing-score.png</a></td></tr>
+<tr><td>V8-T1-03</td><td>教师 / 校对</td><td>公式/图片丢失明确提示</td><td class="pass">通过</td><td><a href="shots/v08-t1-formula-warning.png">v08-t1-formula-warning.png</a></td></tr>
+<tr><td>V8-T1-04</td><td>教师 / 上传</td><td>扫描件上传即时拒绝</td><td class="pass">通过</td><td><a href="shots/v08-t1-scanned-rejected.png">v08-t1-scanned-rejected.png</a></td></tr>
+<tr><td>V8-T3</td><td>教师 / 班级</td><td>班级与学生名单</td><td class="pass">通过</td><td>含高二(3)班与名单入口</td></tr>
+<tr><td>V8-T4-01</td><td>教师 / 发布</td><td>未授权发布按钮置灰</td><td class="pass">通过</td><td><a href="shots/v08-t4-publish-disabled.png">v08-t4-publish-disabled.png</a></td></tr>
+<tr><td>V8-T5</td><td>教师 / 监控</td><td>考生状态、告警与迟到/缺考区</td><td class="pass">通过</td><td><a href="shots/v08-t5-monitor.png">v08-t5-monitor.png</a></td></tr>
+<tr><td>V8-T6</td><td>教师 / 阅卷</td><td>阅卷工作台与任务队列</td><td class="pass">通过</td><td><a href="shots/v08-t6-grading.png">v08-t6-grading.png</a></td></tr>
+<tr><td>V8-T7-01</td><td>教师 / 成绩</td><td>成绩列表、发布状态与导出区</td><td class="pass">通过</td><td><a href="shots/v08-t7-results.png">v08-t7-results.png</a></td></tr>
+<tr><td>V8-T7-02</td><td>教师 / 导出</td><td>成绩单 XLSX 生成与完成提示</td><td class="pass">通过</td><td>导出记录 2 条；<a href="shots/v08-t7-export.png">v08-t7-export.png</a></td></tr>
+<tr><td>V8-A</td><td>管理端</td><td>看板、组织、账号、审计、抽查、配置</td><td class="pass">通过</td><td>6 页全部渲染；<a href="shots/v08-a4-audit.png">v08-a4-audit.png</a></td></tr>
+<tr><td>V8-B1</td><td>学生 / API</td><td>空请求体与缺字段返回字段级 422</td><td class="pass">通过</td><td>field=<code>body</code> / <code>clientId</code></td></tr>
+<tr><td>V8-B2</td><td>学生 / API</td><td>开考 40 分钟后入场立即可交卷</td><td class="pass">通过</td><td>提交 HTTP 200</td></tr>
+</table>
+
+<h2>5. 边界用例</h2>
+<table>
+<tr><th style="width:190px">用例</th><th>预期</th><th>实测</th><th style="width:60px">结果</th></tr>
+<tr><td>入口空表单 / 仅填姓名</td><td>按钮禁用置灰</td><td><code>disabled=true</code> 两态均成立</td><td class="pass">通过</td></tr>
+<tr><td>须知未勾选</td><td>按钮禁用置灰，勾选后可用</td><td>一致</td><td class="pass">通过</td></tr>
+<tr><td>发布未选班级 / 未授权</td><td>按钮禁用置灰</td><td>两态均禁用；授权后可用</td><td class="pass">通过</td></tr>
+<tr><td>45 分钟场次窗口</td><td>scaled=true，禁交 15 分、停留 15 分</td><td>scaled=true，15/15</td><td class="pass">通过</td></tr>
+<tr><td>空 JSON / 空对象开考</td><td>422，字段级错误而非空白页</td><td>field=body / clientId</td><td class="pass">通过</td></tr>
+<tr><td>迟到 40 分钟入场</td><td>立即处于可交卷段</td><td>提交 200，无 409</td><td class="pass">通过</td></tr>
+<tr><td>已交卷重进</td><td>恢复上下文进入 S5</td><td>staySubmit=true，留场页保持</td><td class="pass">通过</td></tr>
+<tr><td>分值缺失的试卷启用</td><td>阻止启用并逐题提示</td><td>4 条“未填写分值”阻断</td><td class="pass">通过</td></tr>
+<tr><td>扫描件 PDF</td><td>上传即 422 并说明不支持</td><td>422 + <code>SCANNED_PDF_UNSUPPORTED</code></td><td class="pass">通过</td></tr>
+<tr><td>旧版 .doc / 图片</td><td>上传即拒绝</td><td>422，提示仅支持 docx / 文字型 PDF</td><td class="pass">通过</td></tr>
+<tr><td>XLSX / PDF 导出</td><td>4 种类型均生成可下载文件</td><td>XLSX 头 <code>504b</code>，PDF 头 <code>25504446</code></td><td class="pass">通过</td></tr>
+</table>
+
+<h2>6. 容量测试</h2>
+<p>每个目标人数执行：准入 → 同意须知 → 开考 → 自动保存 1 题 → 前 30% 手动交卷。并发度 50，直接连接 3000 端口真实服务。</p>
+<table>
+<tr><th>目标人数</th><th>准入 / 开考 / 保存</th><th>交卷</th><th>保存 p95</th><th>交卷 p95</th><th>错误</th><th>重复提交</th><th>耗时</th><th>结论</th></tr>
+<tr><td>500</td><td>500 / 500 / 500</td><td>150</td><td>57ms</td><td>152ms</td><td>0</td><td>0</td><td>3s</td><td class="pass">PASS</td></tr>
+<tr><td>1000</td><td>1000 / 1000 / 1000</td><td>300</td><td>52ms</td><td>158ms</td><td>0</td><td>0</td><td>4s</td><td class="pass">PASS</td></tr>
+<tr><td>2000</td><td>2000 / 2000 / 2000</td><td>600</td><td>46ms</td><td>116ms</td><td>0</td><td>0</td><td>8s</td><td class="pass">PASS</td></tr>
+</table>
+<p class="small">判定条件：准入/开考/保存人数等于目标人数；无提交错误；提交记录数等于去重答卷数；保存 p95 &lt; 300ms；交卷 p95 &lt; 800ms。三档全部满足。原始数据见 <a href="results/capacity-v08.json">capacity-v08.json</a> 及 <code>capacity-v08-500/1000/2000.json</code>。</p>
+
+<h2>7. 全量测试与构建</h2>
+<table>
+<tr><th>项目</th><th>命令</th><th>结果</th></tr>
+<tr><td>全量测试</td><td><code>pnpm test</code></td><td class="pass">60 / 60 通过（shared 25 + API 35；含 9 项解析单测与 26 项集成用例）</td></tr>
+<tr><td>生产构建</td><td><code>pnpm build</code></td><td class="pass">shared / API / Web 全部构建成功</td></tr>
+<tr><td>解析准确率</td><td><code>tsx acceptance/scripts/parser-accuracy.mts</code></td><td class="pass">53 题，切题 100%、题型 100%，最大修正 100s</td></tr>
+</table>
+
+<h2>8. 截图证据</h2>
+<div class="shots">
+<figure><img src="shots/v08-s1-entry-filled.png" alt="入口填全与按钮可用"><figcaption>入口填全后按钮可用，空表单/部分填写保持置灰</figcaption></figure>
+<figure><img src="shots/v08-s2-notice-unchecked.png" alt="须知未勾选置灰与已折算"><figcaption>须知未勾选时按钮置灰；45 分钟场次显示“已折算”</figcaption></figure>
+<figure><img src="shots/v08-s3-switch-overlay.png" alt="切屏提醒层"><figcaption>首次切屏即弹提醒层并计数</figcaption></figure>
+<figure><img src="shots/v08-s3-mobile.png" alt="移动端答题页"><figcaption>390×844 移动端答题与答题卡抽屉</figcaption></figure>
+<figure><img src="shots/v08-s5-stay-submitted.png" alt="S5 留场页"><figcaption>停留段交卷后的 S5 留场等待</figcaption></figure>
+<figure><img src="shots/v08-t1-missing-score.png" alt="分值缺失高亮"><figcaption>缺失分值红框高亮、待填标记与解析警告</figcaption></figure>
+<figure><img src="shots/v08-t1-formula-warning.png" alt="公式图片警告"><figcaption>公式/图片未进入文本时的明确提示</figcaption></figure>
+<figure><img src="shots/v08-t1-scanned-rejected.png" alt="扫描件即时拒绝"><figcaption>扫描件上传即 422 并说明不支持</figcaption></figure>
+<figure><img src="shots/v08-t4-publish-disabled.png" alt="发布按钮置灰"><figcaption>未选班级/未授权时发布按钮置灰</figcaption></figure>
+<figure><img src="shots/v08-t7-export.png" alt="成绩导出完成"><figcaption>成绩单 XLSX 导出完成并出现在导出记录</figcaption></figure>
+</div>
+
+<h2>9. 未覆盖项与限制</h2>
+<div class="banner warn">
+<b>以下内容不在本轮可验证范围内，不能据此宣称已验收：</b>
+<ul>
+<li>真实教师试卷（计划 5 份）：当前解析指标基于 10 份合成样本；真实排版、扫描质量、复杂公式需到位后按 R-27 同一脚本补测。</li>
+<li>云部署与生产网络：HTTPS/HSTS、WAF、私有对象存储、备份恢复未验证；本轮为单机 embedded PostgreSQL。</li>
+<li>真实大模型 API：AI 辅助阅卷仅由既有集成测试覆盖，未调用真实云厂商模型。</li>
+<li>2000 人云环境容量：本轮为单机 2000 并发验证，未覆盖云数据库连接池、带宽与多副本。</li>
+<li>导出文件版式：已校验文件头、大小与任务状态，未逐页人工审阅 XLSX/PDF 版式。</li>
+<li>扫描件判定阈值为“文本层 &lt; 20 字符”；带少量文本层的混合 PDF 可能通过上传，此时仍依赖校对页警告与人工核对。</li>
+</ul>
+</div>
+
+<h2>10. 复现方式</h2>
+<pre># 全量测试与构建
+pnpm test
+pnpm build
+
+# 验收数据与脚本（需 API/Worker/Web 已启动）
+cd apps/api
+pnpm exec tsx /tmp/acc-v08/setup.mts          # 或 acceptance/scripts/setup.mts
+node /tmp/acc-v08/ui-core.mjs                 # 学生端
+node /tmp/acc-v08/ui-teacher.mjs              # 教师/管理端
+node /tmp/acc-v08/api.mjs                     # API 边界与导出
+pnpm exec tsx /tmp/acc-v08/capacity.mts       # 容量 500/1000/2000
+pnpm exec tsx acceptance/scripts/parser-accuracy.mts</pre>
+<p class="small">归档脚本位于 <code>acceptance/scripts/</code>；脚本中的场次 ID、口令与考生均为本轮虚构验收数据，结果 JSON 位于 <code>acceptance/results/</code>。下一轮真实教师试卷到位后，沿用 <code>parser-accuracy.mts</code> 的阈值（切题 ≥95%、题型 ≥90%、单卷修正 ≤300 秒）补测即可。</p>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,169 @@
+# 在线考试系统 · 单校部署
+# 使用：cp .env.docker.example .env && docker compose up -d --build
+# 首次启动后执行：docker compose --profile seed run --rm seed
+name: exam-system
+
+x-api-env: &api-env
+  NODE_ENV: production
+  PORT: "3000"
+  HOST: 0.0.0.0
+  PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
+  TRUST_PROXY: "true"
+  AUTO_MIGRATE: "false"
+  DEADLINE_SCAN: "true"
+  DATABASE_URL: postgres://${POSTGRES_USER:-exam}:${POSTGRES_PASSWORD:-exam}@db:5432/${POSTGRES_DB:-exam}
+  REDIS_URL: redis://redis:6379
+  SESSION_SECRET: ${SESSION_SECRET:-dev-session-secret-change-me}
+  APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:-dev-app-encryption-key-32-bytes!!}
+  # 对象存储：MinIO（S3 兼容）
+  STORAGE_DRIVER: s3
+  S3_ENDPOINT: http://minio:9000
+  # 浏览器通过宿主机 9000 端口下载，预签名使用外部地址
+  S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-http://localhost:9000}
+  S3_BUCKET: ${S3_BUCKET:-exam-files}
+  S3_REGION: us-east-1
+  S3_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-exam}
+  S3_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-exam-minio-2026}
+  # AI 适配器：无真实 key 时使用 mock，不阻塞其他流程
+  AI_PROVIDER: ${AI_PROVIDER:-mock}
+  AI_BASE_URL: ${AI_BASE_URL:-}
+  AI_API_KEY: ${AI_API_KEY:-}
+  AI_MODEL: ${AI_MODEL:-exam-grader-mock}
+  AI_MODEL_VERSION: ${AI_MODEL_VERSION:-mock-2026-12}
+  AI_DATA_POLICY_VERSION: ai-notice-v0.6
+  CHROMIUM_PATH: /usr/bin/chromium
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-exam}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-exam}
+      POSTGRES_DB: ${POSTGRES_DB:-exam}
+      TZ: Asia/Shanghai
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-exam} -d ${POSTGRES_DB:-exam}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-exam}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-exam-minio-2026}
+      # 静态 KMS 密钥，用于 SSE-S3（API 上传时带 AES256）
+      MINIO_KMS_SECRET_KEY: exam-key:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      - minio
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-exam}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-exam-minio-2026}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        until mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"; do sleep 2; done
+        mc mb -p local/${S3_BUCKET:-exam-files} || true
+        mc anonymous set none local/${S3_BUCKET:-exam-files} || true
+        echo "MinIO bucket ready"
+
+  migrate:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.api
+    image: exam-api:local
+    command: ["node", "dist/scripts/migrate.js"]
+    environment: *api-env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  seed:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.api
+    image: exam-api:local
+    command: ["node", "dist/seed.js"]
+    environment:
+      <<: *api-env
+      SEED_DEMO: "true"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      minio-init:
+        condition: service_completed_successfully
+    profiles: ["seed"]
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.api
+    image: exam-api:local
+    environment: *api-env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      minio-init:
+        condition: service_completed_successfully
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  worker:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.api
+    image: exam-api:local
+    command: ["node", "dist/worker.js"]
+    environment: *api-env
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+    image: exam-web:local
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:

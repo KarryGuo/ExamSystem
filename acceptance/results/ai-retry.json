@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-12-15T09:59:52.309Z",
+  "httpRequests": 3,
+  "attempts": 3,
+  "status": "succeeded",
+  "requestId": "retry_local_ok",
+  "latencyMs": 63,
+  "tokenUsage": {
+    "input": 50,
+    "output": 20
+  },
+  "pass": true
+}

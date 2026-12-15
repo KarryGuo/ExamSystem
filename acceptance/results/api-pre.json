@@ -1,0 +1,118 @@
+{
+  "results": [
+    {
+      "id": "ACC-S1-02",
+      "ac": "AC-S1-02",
+      "title": "三要素任一项错误提示一致且不暴露具体项",
+      "result": "PASS",
+      "severity": "blocking",
+      "detail": "3 次均 401/401/401，文案一致：“信息不匹配，请核对后重试”"
+    },
+    {
+      "id": "ACC-S1-03",
+      "ac": "AC-S1-03",
+      "title": "连续失败 5 次锁定 10 分钟",
+      "result": "PASS",
+      "severity": "blocking",
+      "detail": "第 6 次正确凭证被拒 423：“校验失败次数过多，请 10 分钟后重试”"
+    },
+    {
+      "id": "ACC-S1-07",
+      "ac": "AC-S1-07 / D19",
+      "title": "迟到限制开启且超 15 分钟后拒绝入场并记 late_absent",
+      "result": "PASS",
+      "severity": "blocking",
+      "detail": "已过入场截止时间，已进入迟到/缺考名单，请联系监考教师安排补考；名单=late_absent，未创建会话"
+    },
+    {
+      "id": "ACC-S1-07b",
+      "ac": "AC-S1-07 / AC-T4-08",
+      "title": "公开入口正确反映迟到开关与截止时间",
+      "result": "PASS",
+      "severity": "major",
+      "detail": "关闭场次 cutoff=null, entryOpen=true；开启场次 15 分钟, entryOpen=false"
+    },
+    {
+      "id": "ACC-S1-08",
+      "ac": "AC-S1-08 / D14",
+      "title": "迟到限制关闭时允许入场且不补时",
+      "result": "PASS",
+      "severity": "blocking",
+      "detail": "lateEntry=true，deadline=2026-12-15T06:22:14.732Z 与场次结束相差 0ms"
+    },
+    {
+      "id": "ACC-S3-05",
+      "ac": "AC-S3-05",
+      "title": "开考 30 分钟内服务端拒绝交卷且不产生答卷",
+      "result": "PASS",
+      "severity": "blocking",
+      "detail": "开考 30 分钟内不可交卷，请继续作答；答卷数=0，attempt 仍为 in_progress"
+    },
+    {
+      "id": "ACC-S6-05",
+      "ac": "AC-S6-05 / R-43",
+      "title": "学生构造他人 attemptId 访问返回 403",
+      "result": "PASS",
+      "severity": "blocking",
+      "detail": "访问他人答卷返回 403"
+    },
+    {
+      "id": "ACC-S3-05b",
+      "ac": "AC-S3-05 / R-13",
+      "title": "迟到入场考生可按开考时间正常交卷（不重新计算 30 分钟禁交）",
+      "result": "FAIL",
+      "severity": "blocking",
+      "detail": "交卷被拒 409 {\"error\":{\"code\":\"SUBMIT_WINDOW_LOCKED\",\"message\":\"开考 30 分钟内不可交卷，请继续作答\",\"requestId\":\"req-85\",\"details\":{\"retryAfterSeconds\":1800}}}"
+    },
+    {
+      "id": "ACC-S3-07",
+      "ac": "AC-S3-07 / R-17",
+      "title": "并发 5 次同幂等键提交只产生 1 份答卷",
+      "result": "PASS",
+      "severity": "blocking",
+      "detail": "5/5 返回 200，submissionId 唯一，答卷数=1，最大 27ms，P95≈27ms"
+    },
+    {
+      "id": "ACC-S3-03a",
+      "ac": "AC-S3-03 / R-16",
+      "title": "服务端保存后可重新拉取完整答案现场",
+      "result": "PASS",
+      "severity": "blocking",
+      "detail": "答案 \"B\" 已保存并可重新拉取，remaining=2026-12-15T07:37:14.679Z"
+    },
+    {
+      "id": "ACC-S3-12a",
+      "ac": "AC-S3-12 / R-20",
+      "title": "未发送 behavior 事件时服务端计数为 0（弹窗不比服务端多记）",
+      "result": "PASS",
+      "severity": "major",
+      "detail": "初始 behavior_events=0"
+    },
+    {
+      "id": "ACC-S4-02",
+      "ac": "AC-S4-02 / R-13",
+      "title": "最后 15 分钟确认交卷成功，进入留场状态",
+      "result": "PASS",
+      "severity": "major",
+      "detail": "提交成功，进入留场段（stayFrom=2026-12-15T05:37:14.746Z；45 分钟场次 scaled=false）"
+    },
+    {
+      "id": "ACC-S3-06",
+      "ac": "AC-S3-06 / R-13",
+      "title": "服务端超时扫描生成自动交卷记录",
+      "result": "PASS",
+      "severity": "blocking",
+      "detail": "attempt=auto_submitted，submission.submit_type=auto"
+    },
+    {
+      "id": "ACC-S6-02",
+      "ac": "AC-S6-02 / D13",
+      "title": "默认可见范围下学生仅见总分与是否及格",
+      "result": "PASS",
+      "severity": "blocking",
+      "detail": "最小可见：总分 50，逐题/答案/解析均为空；开启后逐题 4 条"
+    }
+  ],
+  "runAttemptId": "01a27839-0f12-7e7b-82a1-2f2e9d52c1be",
+  "idemAttemptId": "01a27839-0f56-706a-a0cb-90bb59d6a446"
+}

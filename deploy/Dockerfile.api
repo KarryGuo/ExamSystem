@@ -1,0 +1,35 @@
+# 在线考试系统 · API / Worker 镜像
+# 构建上下文为仓库根目录：docker build -f deploy/Dockerfile.api .
+# syntax=docker/dockerfile:1
+
+FROM node:22-bookworm-slim AS build
+ENV PNPM_HOME=/pnpm
+ENV PATH=$PNPM_HOME:$PATH
+RUN corepack enable
+WORKDIR /app
+COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
+COPY packages/shared/package.json packages/shared/
+COPY apps/api/package.json apps/api/
+COPY apps/web/package.json apps/web/
+RUN pnpm install --no-frozen-lockfile
+COPY packages/shared packages/shared
+COPY apps/api apps/api
+RUN pnpm --filter @exam/shared build && pnpm --filter @exam/api build
+
+FROM node:22-bookworm-slim
+# Chromium 与中文字体用于答题卡 / 分析报告 PDF 导出
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends chromium fonts-noto-cjk ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+ENV NODE_ENV=production \
+    CHROMIUM_PATH=/usr/bin/chromium \
+    PORT=3000
+WORKDIR /app
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/package.json ./package.json
+COPY --from=build /app/pnpm-workspace.yaml ./pnpm-workspace.yaml
+COPY --from=build /app/packages ./packages
+COPY --from=build /app/apps/api ./apps/api
+WORKDIR /app/apps/api
+EXPOSE 3000
+CMD ["node", "dist/index.js"]

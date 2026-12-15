@@ -1,0 +1,53 @@
+{
+  "targetUsers": 2000,
+  "admitted": 2000,
+  "started": 2000,
+  "saved": 2000,
+  "submitted": 600,
+  "submitErrors": 0,
+  "otherErrors": 0,
+  "attemptsRows": 2000,
+  "answersRows": 2000,
+  "submissionsRows": 600,
+  "distinctSubmittedAttempts": 600,
+  "duplicateSubmissions": 0,
+  "elapsedSec": 8,
+  "latency": {
+    "admit": {
+      "n": 2000,
+      "p50": 47,
+      "p95": 68,
+      "max": 85,
+      "avg": 48
+    },
+    "start": {
+      "n": 2000,
+      "p50": 76,
+      "p95": 107,
+      "max": 138,
+      "avg": 77
+    },
+    "save": {
+      "n": 2000,
+      "p50": 30,
+      "p95": 46,
+      "max": 68,
+      "avg": 31
+    },
+    "submit": {
+      "n": 600,
+      "p50": 77,
+      "p95": 116,
+      "max": 147,
+      "avg": 81
+    }
+  },
+  "criteria": {
+    "noErrors": true,
+    "noDuplicates": true,
+    "countMatches": true,
+    "saveP95Under300": true,
+    "submitP95Under800": true
+  },
+  "pass": true
+}

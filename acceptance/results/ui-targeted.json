@@ -1,0 +1,42 @@
+[
+  {
+    "id": "ACC-UI-S5-03",
+    "result": "FAIL",
+    "url": "http://127.0.0.1:5173/student/01a27839-0ddd-7aae-a891-d68edd3e22ba/entry",
+    "evidence": "s13-stay-submitted.png",
+    "text": "考试系统\nSTUDENT\n验收-留场交卷\n更换场次\nEXAM ENTRY · 线性代数\n验收-留场交卷\n\n本场考试共 4 题，满分 50 分，时长 45 分钟。 请核对场次信息后，使用教师下发的口令进入。\n\nDATE\n2026/12/15\nSTART\n13:07\nDURATION\n45′\nFULL SCORE\n50\n交卷窗口\n13:22 后可交卷\n建议停留\n13:37 后为停留答题段\n强制收卷\n1"
+  },
+  {
+    "id": "ACC-UI-S3-00",
+    "result": "FAIL",
+    "url": "http://127.0.0.1:5173/student/01a27839-0da2-7b81-abff-ffc9512e7564/exam",
+    "qstem": 0,
+    "net": [
+      {
+        "status": 400,
+        "body": "{\"error\":{\"code\":\"FST_ERR_CTP_EMPTY_JSON_BODY\",\"message\":\"Body cannot be empty when content-type is set to 'application/json'\",\"requestId\":\"req-cb\"}}"
+      }
+    ],
+    "evidence": "s15-new-attempt-blank.png"
+  },
+  {
+    "id": "ACC-UI-S4",
+    "result": "PASS",
+    "before": 0,
+    "after": 0,
+    "modalHasUnanswered": true,
+    "url": "http://127.0.0.1:5173/student/01a27839-0db4-7cf8-bf53-4a11499b64ed/submitted?status=submitted",
+    "evidence": [
+      "s10-submit-modal.png",
+      "s11-submitted.png"
+    ]
+  },
+  {
+    "id": "ACC-UI-S3-08b",
+    "result": "FAIL",
+    "before": 1,
+    "after": 2,
+    "overlay": false,
+    "evidence": "s07-switch-no-overlay.png"
+  }
+]

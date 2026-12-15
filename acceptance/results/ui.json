@@ -1,0 +1,212 @@
+{
+  "checks": [
+    {
+      "id": "ACC-UI-S1-01",
+      "ac": "AC-S1-01 / AC-S1-04",
+      "title": "学生入口列表与状态展示",
+      "result": "PASS",
+      "detail": "考试卡片 8 个，含进行中与已结束场次",
+      "severity": "major",
+      "shot": "shots/s01-home.png"
+    },
+    {
+      "id": "ACC-UI-S1-02",
+      "ac": "AC-S1-01 / AC-S1-02",
+      "title": "入口空值按钮禁用、错误凭证统一提示",
+      "result": "FAIL",
+      "detail": "空表单提交按钮未禁用（需求要求输入为空时置灰）",
+      "severity": "major",
+      "shot": null
+    },
+    {
+      "id": "ACC-UI-S2",
+      "ac": "AC-S2-01 / AC-S2-02 / AC-S2-06 / AC-S2-07",
+      "title": "考前须知：勾选、规则、迟到与切屏口径",
+      "result": "FAIL",
+      "detail": "未勾选同意时“开始答题”仍可点击（应由按钮置灰阻断）",
+      "severity": "blocking",
+      "shot": null
+    },
+    {
+      "id": "ACC-UI-S3-01",
+      "ac": "AC-RWD-01 / AC-S3-01",
+      "title": "桌面答题页左右分栏与题目渲染",
+      "result": "PASS",
+      "detail": "当前题干 1 道、答题卡 4 题，布局列宽 1100px 340px",
+      "severity": "blocking",
+      "shot": "shots/s04-exam-desktop.png"
+    },
+    {
+      "id": "ACC-UI-S3-02",
+      "ac": "AC-S3-02 / AC-S3-09",
+      "title": "修改答案自动保存并同步答题卡",
+      "result": "PASS",
+      "detail": "保存状态“已保存”，答题卡已答 1 题",
+      "severity": "blocking",
+      "shot": "shots/s05-autosave.png"
+    },
+    {
+      "id": "ACC-UI-S3-04",
+      "ac": "AC-S3-04 / AC-S3-03",
+      "title": "刷新后答案、倒计时与现场恢复",
+      "result": "PASS",
+      "detail": "刷新前 01:54:45 / 刷新后 01:54:44，选中项 1→1",
+      "severity": "blocking",
+      "shot": "shots/s06-reload.png"
+    },
+    {
+      "id": "ACC-UI-S3-08",
+      "ac": "AC-S3-08 / R-19",
+      "title": "页面进入后台弹提醒且计数 +1",
+      "result": "FAIL",
+      "detail": "模拟页面隐藏后未出现提醒层",
+      "severity": "blocking",
+      "shot": null
+    },
+    {
+      "id": "ACC-UI-S3-12",
+      "ac": "AC-S3-12 / R-20",
+      "title": "站内弹窗与关闭提醒不计切屏",
+      "result": "PASS",
+      "detail": "弹窗/关闭提醒后服务端事件保持 1",
+      "severity": "blocking",
+      "shot": null
+    },
+    {
+      "id": "ACC-UI-RWD-02",
+      "ac": "AC-S3-13 / AC-RWD-02 / AC-S3-16",
+      "title": "390×844 上下布局与答题卡抽屉",
+      "result": "PASS",
+      "detail": "移动底栏/抽屉可用，无横向溢出（0px），切回桌面答案保留",
+      "severity": "major",
+      "shot": "shots/s09-mobile.png"
+    },
+    {
+      "id": "ACC-UI-S4",
+      "ac": "AC-S4-01 / AC-S4-03 / AC-S3-12",
+      "title": "交卷确认弹层、未答统计、弹窗不计切屏",
+      "result": "FAIL",
+      "detail": "page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('.qstem') to be visible\n",
+      "severity": "blocking",
+      "shot": null
+    },
+    {
+      "id": "ACC-UI-S5",
+      "ac": "AC-S5-01 / AC-S5-02 / AC-S5-04",
+      "title": "已交卷页状态、切屏次数与刷新保持",
+      "result": "FAIL",
+      "detail": "页面无交卷状态",
+      "severity": "major",
+      "shot": null
+    },
+    {
+      "id": "ACC-UI-S5-03",
+      "ac": "AC-S4-02 / AC-S5-03",
+      "title": "最后 15 分钟交卷显示留场提示",
+      "result": "FAIL",
+      "detail": "page.waitForURL: Timeout 15000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n============================================================",
+      "severity": "major",
+      "shot": null
+    },
+    {
+      "id": "ACC-UI-S6",
+      "ac": "AC-S6-02 / AC-S6-03 / AC-S6-04",
+      "title": "成绩页按可见范围展示逐题得分与解析",
+      "result": "PASS",
+      "detail": "总分 50 / 50，逐题 4 行，可见答案/解析",
+      "severity": "blocking",
+      "shot": "shots/s14-result.png"
+    },
+    {
+      "id": "ACC-UI-T1",
+      "ac": "T1/T2 页面走查",
+      "title": "教师试卷列表与校对页",
+      "result": "PASS",
+      "detail": "试卷列表与详情可见，题目 4 道",
+      "severity": "major",
+      "shot": "shots/t02-paper-detail.png"
+    },
+    {
+      "id": "ACC-UI-T3",
+      "ac": "T3 班级与名单",
+      "title": "班级列表与学生名单",
+      "result": "PASS",
+      "detail": "班级与学生名单页可见，含导入入口",
+      "severity": "major",
+      "shot": "shots/t03-classes.png"
+    },
+    {
+      "id": "ACC-UI-T4",
+      "ac": "AC-T4-01 / AC-T4-08 / AC-T4-09",
+      "title": "发布页迟到开关、授权与可见范围",
+      "result": "FAIL",
+      "detail": "未勾选学校授权即可发布",
+      "severity": "blocking",
+      "shot": null
+    },
+    {
+      "id": "ACC-UI-T5",
+      "ac": "AC-T5-01 / AC-T5-02 / AC-T5-07 / AC-T5-09",
+      "title": "考场监控状态、告警与迟到名单",
+      "result": "PASS",
+      "detail": "监控概览与考生状态可见，含迟到/缺考名单区",
+      "severity": "blocking",
+      "shot": "shots/t06-monitor.png"
+    },
+    {
+      "id": "ACC-UI-T5-10",
+      "ac": "AC-T5-10 / AC-T5-09",
+      "title": "从迟到/缺考名单生成独立补考场次",
+      "result": "PASS",
+      "detail": "生成补考第 1 轮，名单 12 人，口令 UK4EZ6",
+      "severity": "blocking",
+      "shot": "shots/t09-makeup-created.png"
+    },
+    {
+      "id": "ACC-UI-T6",
+      "ac": "AC-T6-01 / AC-T6-02",
+      "title": "阅卷工作台展示客观题与主观题任务",
+      "result": "PASS",
+      "detail": "阅卷队列与 AI 建议区可见（详细评分流程由 API 用例验证）",
+      "severity": "major",
+      "shot": "shots/t10-grading.png"
+    },
+    {
+      "id": "ACC-UI-T7",
+      "ac": "AC-T7-01 / AC-T7-03",
+      "title": "成绩页与发布门禁提示",
+      "result": "PASS",
+      "detail": "成绩列表、发布按钮与分析区可见",
+      "severity": "major",
+      "shot": "shots/t11-results.png"
+    },
+    {
+      "id": "ACC-UI-A",
+      "ac": "A1–A6 页面走查",
+      "title": "管理端看板、组织、账号、审计、抽查、配置",
+      "result": "PASS",
+      "detail": "看板/组织/账号/审计/抽查/配置 6 页均渲染",
+      "severity": "major",
+      "shot": "shots/a04-audit.png"
+    }
+  ],
+  "errors": [
+    "[student] console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "[submit] console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "[student] console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "[student] console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "[stay] console: Failed to load resource: the server responded with a status of 409 (Conflict)",
+    "[student] console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "[stay] console: Failed to load resource: the server responded with a status of 409 (Conflict)",
+    "[teacher] console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "[student] console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "[admin] console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "evidence": {
+    "makeup": {
+      "code": "UK4EZ6",
+      "id": "01a2783a-7db3-7926-adab-ad8dfa555f71",
+      "rosterCount": 12
+    }
+  }
+}

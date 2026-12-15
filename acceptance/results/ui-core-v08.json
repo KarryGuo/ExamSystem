@@ -1,0 +1,88 @@
+{
+  "results": [
+    {
+      "id": "V8-S1-02",
+      "result": "PASS",
+      "detail": "空表单 disabled=true，仅填姓名 disabled=true，填全 disabled=false",
+      "shot": "v08-s1-entry-filled.png"
+    },
+    {
+      "id": "V8-S2-01",
+      "result": "PASS",
+      "detail": "未勾选时开始按钮 disabled=true，窗口标记=已折算，时长=验收V8-短场次45分",
+      "shot": "v08-s2-notice-unchecked.png"
+    },
+    {
+      "id": "V8-S2-02",
+      "result": "PASS",
+      "detail": "勾选须知后按钮 disabled=false（已折算标记与 45 分钟场次一致）",
+      "shot": null
+    },
+    {
+      "id": "V8-S3-01",
+      "result": "PASS",
+      "detail": "POST /attempt=200，答题卡 4 题，桌面左右分栏可见",
+      "shot": "v08-s3-exam-desktop.png"
+    },
+    {
+      "id": "V8-S3-02",
+      "result": "PASS",
+      "detail": "保存状态=已保存，已作答=1",
+      "shot": "v08-s3-autosave.png"
+    },
+    {
+      "id": "V8-S3-04",
+      "result": "PASS",
+      "detail": "刷新前 00:09:53 / 刷新后 00:09:52，选中项=1",
+      "shot": null
+    },
+    {
+      "id": "V8-S3-08",
+      "result": "PASS",
+      "detail": "切屏前=0 次，弹层=已记录切屏 × 系统记录到你切到后台约 0.9 秒。本次已上报监考教师，并计入本场切屏次数 （当前 1 次）。 本场考试不会因切屏自动交卷，",
+      "shot": "v08-s3-switch-overlay.png"
+    },
+    {
+      "id": "V8-S3-12",
+      "result": "PASS",
+      "detail": "关闭站内弹窗后切屏计数=1 次",
+      "shot": null
+    },
+    {
+      "id": "V8-RWD-01",
+      "result": "PASS",
+      "detail": "390×844 横向溢出=0px，计时条=true，答题卡抽屉=true",
+      "shot": "v08-s3-mobile.png"
+    },
+    {
+      "id": "V8-S4-01",
+      "result": "PASS",
+      "detail": "交卷确认弹层含未答统计=true，提交 HTTP=200",
+      "shot": "v08-s4-submit-confirm.png"
+    },
+    {
+      "id": "V8-S5-03",
+      "result": "PASS",
+      "detail": "交卷后标题=本场考试已交卷 · 留场等待，留场提示=true，步骤=S5 已交卷",
+      "shot": "v08-s5-stay-submitted.png"
+    },
+    {
+      "id": "V8-S5-04",
+      "result": "PASS",
+      "detail": "刷新已交卷页后留场提示=true",
+      "shot": null
+    },
+    {
+      "id": "V8-S5-05",
+      "result": "PASS",
+      "detail": "重新进入 URL=/student/01a2790c-2bca-7919-ada7-7409471c17f3/submitted?status=submitted，标题=本场考试已交卷 · 留场等待，留场=true",
+      "shot": null
+    },
+    {
+      "id": "V8-S6",
+      "result": "PASS",
+      "detail": "成绩页加载=true，URL=/student/01a27839-0b5a-7b32-8ed2-b118d98f7ada/result",
+      "shot": "v08-s6-result.png"
+    }
+  ]
+}

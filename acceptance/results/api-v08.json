@@ -1,0 +1,69 @@
+{
+  "results": [
+    {
+      "id": "V8-API-45",
+      "result": "PASS",
+      "detail": "45 分钟场次 scaled=true，禁交=15 分钟，停留=15 分钟，强制收卷=2026-12-15T09:55:49.527Z"
+    },
+    {
+      "id": "V8-API-MANUAL",
+      "result": "PASS",
+      "detail": "手工编号切题=4，题型=single,single,fill,judge"
+    },
+    {
+      "id": "V8-API-MISSING",
+      "result": "PASS",
+      "detail": "分值=0,0,0,0，警告=有 4 题未识别到分值，已留空并高亮待填，请逐题补全，校验阻止=第 1 题未填写分值（解析未识别到分值时不会自动赋值），请补全；第 2 题未填写分值（解析未识别到分值时不会自动赋值），请补全；第 3 题未填写分值（解析未识别到分值时不会自动赋值），请补全；第 4 题未填写分值（解析未识别到分值时不会自动赋值），请补全"
+    },
+    {
+      "id": "V8-API-FORMULA-IMG",
+      "result": "PASS",
+      "detail": "图片丢失警告=检测到 2 张图片（公式/图形），未进入文本，请逐题核对题干"
+    },
+    {
+      "id": "V8-API-FORMULA-OMML",
+      "result": "PASS",
+      "detail": "Word 公式警告=检测到 2 处 Word 公式，纯文本解析无法还原，请在题干中人工补全"
+    },
+    {
+      "id": "V8-API-SCANNED",
+      "result": "PASS",
+      "detail": "扫描件上传 HTTP=422，code=VALIDATION_FAILED，reason=SCANNED_PDF_UNSUPPORTED，message=该 PDF 未检测到文本层（疑似扫描件或图片版），暂不支持；请上传可选中文字的 PDF 或 docx"
+    },
+    {
+      "id": "V8-API-STAY",
+      "result": "PASS",
+      "detail": "重进 HTTP=409，code=ALREADY_SUBMITTED，status=submitted，staySubmit=true"
+    },
+    {
+      "id": "V8-API-EXPORT-score_xlsx",
+      "result": "PASS",
+      "detail": "成绩单 XLSX：创建 HTTP=202，状态=completed，文件=9201B，magic 匹配=true"
+    },
+    {
+      "id": "V8-API-EXPORT-analysis_xlsx",
+      "result": "PASS",
+      "detail": "分析 XLSX：创建 HTTP=202，状态=completed，文件=7096B，magic 匹配=true"
+    },
+    {
+      "id": "V8-API-EXPORT-answer_sheet_pdf",
+      "result": "PASS",
+      "detail": "答题卡 PDF：创建 HTTP=202，状态=completed，文件=246049B，magic 匹配=true"
+    },
+    {
+      "id": "V8-API-EXPORT-analysis_pdf",
+      "result": "PASS",
+      "detail": "分析报告 PDF：创建 HTTP=202，状态=completed，文件=130630B，magic 匹配=true"
+    },
+    {
+      "id": "V8-B1",
+      "result": "PASS",
+      "detail": "空请求体 HTTP=422（field=body），空对象 HTTP=422（field=clientId），完整请求体 HTTP=200"
+    },
+    {
+      "id": "V8-B2",
+      "result": "PASS",
+      "detail": "迟到约 40 分钟入场 HTTP=200，立即交卷 HTTP=200（答卷 9900000689）"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "examFresh": {
+    "examId": "01a278fd-359f-7de0-b6d7-3735bfc0fcca",
+    "title": "验收R1-首次开考",
+    "accessCode": "R2A345",
+    "student": {
+      "name": "许青禾",
+      "ticket": "2024103009"
+    }
+  },
+  "examLate": {
+    "examId": "01a278fd-37a8-7381-a3d5-8d93808e71a4",
+    "title": "验收R1-迟到放行",
+    "accessCode": "R3B456",
+    "student": {
+      "name": "陆听澜",
+      "ticket": "2024103010"
+    }
+  },
+  "examStay": {
+    "examId": "01a278fd-3957-7c04-a90f-02492ee8f443",
+    "title": "验收R1-留场交卷",
+    "accessCode": "R4C567",
+    "student": {
+      "name": "苏念",
+      "ticket": "2024103005"
+    }
+  }
+}

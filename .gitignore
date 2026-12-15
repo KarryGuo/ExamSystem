@@ -1,0 +1,52 @@
+# ===== 依赖 =====
+node_modules/
+.pnpm-store/
+
+# ===== 构建产物 =====
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# ===== 测试与覆盖率 =====
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# ===== 环境变量与密钥（示例文件保留）=====
+.env
+.env.*
+!.env.example
+!**/.env.example
+!.env.docker.example
+
+# ===== 运行数据 / 存储 / 上传 =====
+storage/
+**/storage/
+**/storage-test/
+uploads/
+**/uploads/
+.exam-data/
+
+# ===== 日志 =====
+*.log
+logs/
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ===== 编辑器 / 系统 =====
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ===== 临时文件与缓存 =====
+tmp/
+temp/
+.cache/
+*.tmp

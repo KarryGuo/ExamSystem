@@ -1,0 +1,22 @@
+{
+  "results": [
+    {
+      "id": "V8-S1-01",
+      "result": "PASS",
+      "detail": "学生首页考试卡片=26 个",
+      "shot": "v08-s1-home.png"
+    },
+    {
+      "id": "V8-S1-03",
+      "result": "PASS",
+      "detail": "错误口令提示=信息不匹配，请核对后重试，仍停留入口=true",
+      "shot": null
+    },
+    {
+      "id": "V8-S5-01",
+      "result": "PASS",
+      "detail": "普通交卷页标题=本场考试已交卷，留场提示=0，步骤=S5 已交卷",
+      "shot": "v08-s5-normal-submitted.png"
+    }
+  ]
+}

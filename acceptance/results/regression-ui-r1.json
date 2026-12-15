@@ -1,0 +1,39 @@
+{
+  "results": [
+    {
+      "id": "B1",
+      "result": "PASS",
+      "detail": "POST /attempt=200，题干数=1，题号=01 / 04，attempt=01a278fd-7a6a-7b35-b7e4-1403864a21fa"
+    },
+    {
+      "id": "B4",
+      "result": "PASS",
+      "detail": "首次切屏即弹层，初始=0 次，弹层=已记录切屏 × 系统记录到你切到后台约 0.9 秒。本次已上报监考教师，并计入本场切屏次数 （当前 1 次）。 本场考试不会因切屏自动交卷，但教师端会收到提醒。"
+    },
+    {
+      "id": "B4b",
+      "result": "PASS",
+      "detail": "关闭提醒层后继续答题，自动保存状态=已保存"
+    },
+    {
+      "id": "B2a",
+      "result": "PASS",
+      "detail": "迟到约 40 分钟入场：POST /attempt=200，交卷按钮=交卷，disabled=false"
+    },
+    {
+      "id": "B2b",
+      "result": "PASS",
+      "detail": "立即交卷 HTTP=200，未返回 409/retryAfterSeconds"
+    },
+    {
+      "id": "B3a",
+      "result": "PASS",
+      "detail": "首次交卷 HTTP=200"
+    },
+    {
+      "id": "B3b",
+      "result": "PASS",
+      "detail": "重新进入 URL=/student/01a278fd-3957-7c04-a90f-02492ee8f443/submitted?status=submitted，标题=本场考试已交卷，步骤=S5 已交卷，考生=苏念"
+    }
+  ]
+}

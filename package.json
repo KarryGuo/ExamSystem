@@ -1,0 +1,22 @@
+{
+  "name": "exam-system",
+  "private": true,
+  "version": "0.1.0",
+  "description": "在线考试系统 · 首版（单校部署）",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @exam/api dev & pnpm --filter @exam/api worker & pnpm --filter @exam/web dev",
+    "worker": "pnpm --filter @exam/api worker",
+    "build": "pnpm --filter @exam/shared build && pnpm --filter @exam/api build && pnpm --filter @exam/web build",
+    "test": "pnpm --filter @exam/shared build && pnpm --filter @exam/shared test && pnpm --filter @exam/api test",
+    "test:unit": "pnpm --filter @exam/shared test && pnpm --filter @exam/api test:unit",
+    "test:integration": "pnpm --filter @exam/api test:integration",
+    "db:migrate": "pnpm --filter @exam/api db:migrate",
+    "db:seed": "pnpm --filter @exam/api db:seed",
+    "api": "pnpm --filter @exam/api dev",
+    "web": "pnpm --filter @exam/web dev"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}

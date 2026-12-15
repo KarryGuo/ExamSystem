@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>在线考试系统 v0.7 独立验收测试报告</title>
+<style>
+:root{--navy:#0A1A2B;--navy2:#123A5A;--red:#B3261E;--ok:#1C6B4B;--warn:#8A5B00;--line:#DDE4EB;--bg:#EDF1F5;--muted:#5B6976}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#0F1A24;font:14px/1.7 "PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+main{max-width:1180px;margin:0 auto;background:#fff;padding:44px 54px 70px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+h1{font-size:30px;margin:0 0 6px}
+h2{font-size:20px;margin:38px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:15px;margin:24px 0 8px}
+p{margin:8px 0}
+.sub{color:var(--muted);font-size:13px}
+.eyebrow{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.banner{border:1px solid var(--line);border-left:4px solid var(--navy2);background:#F5F8FA;padding:14px 18px;margin:14px 0}
+.banner.red{border-left-color:var(--red);background:#FBF1F0}
+.banner.green{border-left-color:var(--ok);background:#F2F8F5}
+.banner.warn{border-left-color:#C9A227;background:#FDF9EE}
+table{width:100%;border-collapse:collapse;margin:10px 0 18px;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:8px 9px;vertical-align:top;text-align:left}
+th{background:#F5F8FA;font-weight:600;white-space:nowrap}
+code{font-family:ui-monospace,monospace;background:#F1F5F9;padding:1px 5px;border-radius:2px;font-size:12px;word-break:break-all}
+pre{background:#0A1A2B;color:#E8EEF4;padding:14px 16px;overflow:auto;font-size:12px;line-height:1.6}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--red);font-weight:700}.partial{color:var(--warn);font-weight:700}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.kpi div{border:1px solid var(--line);padding:14px 16px;background:#FBFCFD}
+.kpi b{display:block;font-family:ui-monospace,monospace;font-size:26px;line-height:1.2}
+.kpi span{font-size:12px;color:var(--muted)}
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.shots figure{margin:0;border:1px solid var(--line);background:#FBFCFD}
+.shots img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}
+.shots figcaption{padding:8px 10px;font-size:12px;color:var(--muted)}
+.small{font-size:12px;color:var(--muted)}
+ul{margin:8px 0 8px 20px;padding:0}
+li{margin:4px 0}
+@media(max-width:900px){main{padding:24px 18px}.kpi{grid-template-columns:repeat(2,1fr)}.shots{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow">EXAM SYSTEM · ACCEPTANCE REPORT · 2026-12-15</div>
+<h1>在线考试系统 v0.7 独立验收测试报告</h1>
+<p class="sub">依据：需求说明 v0.7（文件 v0.1）、技术架构 v1.4、prototype；范围：学生端 / 教师端 / 管理端 + 边界 + 解析试点 + 容量。测试期间未修改业务代码。</p>
+
+<div class="banner red">
+<b>结论：本轮验收不通过。</b>共发现 2 个阻断性缺陷、2 个严重缺陷、若干一致性缺陷；试卷解析试点未达到 R-27 门槛。容量测试在本机单节点按 500 / 1000 / 2000 三档完成，未出现重复交卷，保存与提交 P95 达标。
+</div>
+
+<div class="kpi">
+<div><b>37</b><span>功能走查项</span></div>
+<div><b>28 / 7 / 2</b><span>通过 / 失败 / 未覆盖</span></div>
+<div><b>20 / 21</b><span>边界与评分发布用例通过（API 13/14 + 7/7）</span></div>
+<div><b>86.4%</b><span>解析切题准确率（样本，R-27 要求 ≥95%）</span></div>
+</div>
+
+<h2>1. 环境、数据与方法</h2>
+<table>
+<tr><th>项目</th><th>内容</th></tr>
+<tr><td>运行环境</td><td>Linux 单机；Vue 3 + Vite（5173）；Fastify API（3000）；Worker；PostgreSQL 17（embedded，55432）；Chromium 1440×900 与 390×844。API 以 <code>TRUST_PROXY=true</code> 启动，模拟 Nginx 后的真实客户端 IP。</td></tr>
+<tr><td>测试数据</td><td>重置并重新执行种子；另建 6 个验收场次：运行中答题、交卷与差异、迟到拦截、迟到放行、留场交卷、超时收卷；使用虚构学生与口令，不涉及真实考生。</td></tr>
+<tr><td>方法</td><td>Playwright 真实浏览器走查 + 直接 API 边界调用 + 数据库核对 + 并发压测 + 解析样本试传。未改动 <code>apps/</code> 业务代码；测试脚本位于临时目录。</td></tr>
+<tr><td>证据</td><td>截图见第 7 节与 <code>shots/</code>；原始结果见 <code>results/*.json</code>；解析样本见 <code>samples/</code>。</td></tr>
+</table>
+
+<h2>2. 阻断性问题（建议阻断发布）</h2>
+
+<h3>B1 新考生首次进入答题页失败：空白页，接口 400</h3>
+<table>
+<tr><th style="width:130px">严重级别</th><td><b class="fail">阻断</b></td></tr>
+<tr><th>关联</th><td>AC-S1-01、AC-S3-01、R-05；学生主流程</td></tr>
+<tr><th>现象</th><td>未产生过答卷的考生在须知页点击“开始答题”后进入 <code>/exam</code>，页面无题干、无答题卡；Network 中 <code>POST /api/v1/student/exams/{examId}/attempt</code> 返回 400，错误码 <code>FST_ERR_CTP_EMPTY_JSON_BODY</code>（Body cannot be empty when content-type is set to 'application/json'）。</td></tr>
+<tr><th>复现步骤</th><td>
+<ol>
+<li>学生端进入“验收-运行中答题”入口。</li>
+<li>输入 许青禾 / 2024103009 / 当前场次口令，进入须知并勾选同意。</li>
+<li>点击“开始答题”。</li>
+<li>观察：URL 已变为 <code>/student/{examId}/exam</code>，但题目数量为 0；接口返回 400。</li>
+</ol>
+</td></tr>
+<tr><th>期望</th><td>首次进入创建答卷并渲染题目；接口返回 200。</td></tr>
+<tr><th>证据</th><td><a href="shots/s15-new-attempt-blank.png">s15-new-attempt-blank.png</a>；接口响应原文见下。</td></tr>
+</table>
+<pre>POST /api/v1/student/exams/{examId}/attempt
+400 {"error":{"code":"FST_ERR_CTP_EMPTY_JSON_BODY",
+"message":"Body cannot be empty when content-type is set to 'application/json'"}}</pre>
+<p class="small">定位参考：<code>apps/web/src/composables/useAttempt.ts</code> 首次加载调用 POST 未携带 body，而 <code>apps/web/src/lib/api.ts</code> 对所有非 GET 请求设置 <code>Content-Type: application/json</code>。API 端用 <code>{}</code> 调用同一接口可成功，说明是前端请求构造问题。</p>
+
+<h3>B2 迟到入场后交卷窗口从“本人开始答题时刻”重新计算，导致无法交卷</h3>
+<table>
+<tr><th style="width:130px">严重级别</th><td><b class="fail">阻断</b></td></tr>
+<tr><th>关联</th><td>R-13、D14、AC-S3-05、AC-S4-01/02、AC-T5-08</td></tr>
+<tr><th>现象</th><td>场次已开考 40 分钟，迟到考生入场后进入答题页，页面显示“禁止交卷段”，倒计时仍为 1 小时以上；服务端交卷返回 409 <code>SUBMIT_WINDOW_LOCKED</code>，<code>retryAfterSeconds=1800</code>。等于给迟到者重新计算了 30 分钟禁交，违反“按开考时间计算窗口、迟到不补时”。</td></tr>
+<tr><th>复现步骤</th><td>
+<ol>
+<li>场次“验收-交卷与差异”开考 -40 分钟、时长 120 分钟、迟到截止 60 分钟。</li>
+<li>学生 沈书言 / 2024103003 入场并开始答题。</li>
+<li>立即调用交卷接口（或查看答题页底部按钮）：返回 409，提示“开考 30 分钟内不可交卷”。</li>
+</ol>
+</td></tr>
+<tr><th>期望</th><td>按场次开考时间已过 30 分钟，应允许交卷；迟到者截止仍为场次结束时间。</td></tr>
+<tr><th>证据</th><td><a href="shots/s17-late-window-locked.png">s17-late-window-locked.png</a>（开考 40 分钟仍显示禁止交卷段）；API 结果见 <code>results/api-pre.json</code> 的 <code>ACC-S3-05b</code>。</td></tr>
+</table>
+<pre>POST /api/v1/student/attempts/{attemptId}/submit
+409 {"error":{"code":"SUBMIT_WINDOW_LOCKED","message":"开考 30 分钟内不可交卷，请继续作答",
+"details":{"retryAfterSeconds":1800}}}</pre>
+<p class="small">定位参考：<code>apps/api/src/services/attempt.ts</code> 用 <code>attempt.started_at</code> 计算 <code>elapsedSec</code>，未使用场次 <code>start_at</code>；按时入场考生不受影响，迟到考生被额外锁定 30 分钟。</p>
+
+<h2>3. 严重问题</h2>
+
+<h3>B3 已交卷考生重新进入时无法到达 S5，回到入口页</h3>
+<table>
+<tr><th style="width:130px">严重级别</th><td><b class="fail">严重</b></td></tr>
+<tr><th>关联</th><td>AC-S4-04、AC-S5-04</td></tr>
+<tr><th>现象</th><td>已交卷考生用同一凭证重新进入，服务端返回 409 <code>ALREADY_SUBMITTED</code>；前端入口跳转 <code>/submitted</code> 后，已交卷页因缺少 sessionStorage 上下文又跳回 <code>/entry</code>，页面停留在入口，不显示“本场考试已交卷”。刷新也不能恢复 S5。</td></tr>
+<tr><th>复现步骤</th><td>苏念 / 2024103005 在“验收-留场交卷”交卷后，回到学生首页再次进入该场次 → 页面停留在入口，URL 为 <code>/entry</code>。数据库确认答卷状态为 <code>submitted</code>。</td></tr>
+<tr><th>期望</th><td>重新进入显示“已交卷”，进入 S5；刷新仍停留 S5，不显示试题。</td></tr>
+<tr><th>证据</th><td><a href="shots/s13-stay-submitted.png">s13-stay-submitted.png</a>（实际停在入口）；<code>results/ui-targeted.json</code>。</td></tr>
+</table>
+
+<h3>B4 首次切屏不弹提醒层，只静默计数</h3>
+<table>
+<tr><th style="width:130px">严重级别</th><td><b class="fail">严重</b></td></tr>
+<tr><th>关联</th><td>R-21、AC-S3-08、AC-S3-17</td></tr>
+<tr><th>现象</th><td>模拟页面进入后台后，服务端 behavior_events 从 1 增至 2，切屏计数 +1，但页面没有出现“已记录切屏 / 继续作答”提醒层；提醒层只在达到告警阈值（默认 3 次）后才出现。需求要求首次切屏即提醒，且提醒层本身不计次。</td></tr>
+<tr><th>复现步骤</th><td>运行中答题页保持可见 → 触发 <code>visibilitychange</code> 进入 hidden → 等待 1.5 秒 → 恢复 visible。观察：无弹层；数据库行为事件 +1。</td></tr>
+<tr><th>期望</th><td>首次切屏即弹出提醒层，点击“继续作答”关闭，计数 +1，计时不停。</td></tr>
+<tr><th>证据</th><td><a href="shots/s07-switch-no-overlay.png">s07-switch-no-overlay.png</a>；<code>results/ui-targeted.json</code>（before=1, after=2, overlay=false）。</td></tr>
+</table>
+
+<h2>4. 功能走查明细</h2>
+<p class="small">说明：S4 弹层与 S5 已交卷页在“预先创建答卷”的条件下通过；新考生首次进入失败见 B1，重新进入失败见 B3，因此对应原始 UI 用例失败属于阻断缺陷级联，不重复计入其他缺陷。</p>
+<table>
+<tr><th style="width:52px">编号</th><th style="width:120px">端/页面</th><th>检查项</th><th style="width:66px">结果</th><th>说明 / 证据</th></tr>
+<tr><td>S1</td><td>学生 / 首页</td><td>考试列表、进行中与已结束场次展示</td><td class="pass">通过</td><td>8 张卡片；s01-home</td></tr>
+<tr><td>S2</td><td>学生 / 入口</td><td>输入为空时“进入考试”置灰</td><td class="fail">失败</td><td>按钮未禁用，仅在提交后校验；s02-entry-error（次要）</td></tr>
+<tr><td>S3</td><td>学生 / 入口</td><td>姓名、准考证号、口令任一错误统一提示</td><td class="pass">通过</td><td>3 种错误均 401，文案一致“信息不匹配，请核对后重试”</td></tr>
+<tr><td>S4</td><td>学生 / 入口</td><td>连续失败 5 次锁定 10 分钟，锁定期间正确凭证也拒绝</td><td class="pass">通过</td><td>第 6 次正确凭证 423，提示剩余 10 分钟</td></tr>
+<tr><td>S5</td><td>学生 / 迟到拦截</td><td>超过 15 分钟拒绝入场、返回 LATE_ENTRY_CLOSED、记 late_absent、不创建会话</td><td class="pass">通过</td><td>周砚被拒，名单 late_absent，sessions=0</td></tr>
+<tr><td>S6</td><td>学生 / 迟到放行</td><td>关闭限制允许入场、不补时</td><td class="pass">通过</td><td>late_entry=true，deadline 与场次结束相差 0ms</td></tr>
+<tr><td>S7</td><td>学生 / 须知</td><td>未勾选同意时“开始答题”不可点击</td><td class="fail">失败</td><td>按钮可点，点击后提示错误（功能有拦截但不符合“置灰”）；s03-notice（次要）</td></tr>
+<tr><td>S8</td><td>学生 / 须知</td><td>迟到规则与“站内弹窗/确认框不计”文案</td><td class="pass">通过</td><td>显示“开考 15 分钟后禁止入场”“站内弹窗不计”；s03-notice</td></tr>
+<tr><td>S9</td><td>学生 / 答题页</td><td>桌面左右分栏、右侧栏固定、4 题答题卡</td><td class="pass">通过</td><td>列宽 1100 + 340；s04-exam-desktop</td></tr>
+<tr><td>S10</td><td>学生 / 答题页</td><td>修改答案 2 秒内自动保存、答题卡同步</td><td class="pass">通过</td><td>“已保存”，答题卡已答 1 题；s05-autosave</td></tr>
+<tr><td>S11</td><td>学生 / 答题页</td><td>刷新后答案、倒计时、现场恢复</td><td class="pass">通过</td><td>选中项 1→1，计时差 1 秒；s06-reload</td></tr>
+<tr><td>S12</td><td>学生 / 答题页</td><td>新考生首次进入答题页</td><td class="fail">失败</td><td>阻断 B1；s15-new-attempt-blank</td></tr>
+<tr><td>S13</td><td>学生 / 答题页</td><td>切屏记录 + 首次提醒</td><td class="fail">失败</td><td>严重 B4；s07-switch-no-overlay</td></tr>
+<tr><td>S14</td><td>学生 / 交卷弹层</td><td>未答统计、打开/关闭弹层不计切屏</td><td class="pass">通过</td><td>弹层前后 behavior 0→0；s10-submit-modal</td></tr>
+<tr><td>S15</td><td>学生 / 提交</td><td>并发 5 次同幂等键提交仅 1 份答卷</td><td class="pass">通过</td><td>5/5 返回 200，submissionId 唯一，DB=1，P95≈36ms</td></tr>
+<tr><td>S16</td><td>学生 / 超时</td><td>服务端超时扫描自动交卷</td><td class="pass">通过</td><td>attempt=auto_submitted，submission.submit_type=auto</td></tr>
+<tr><td>S17</td><td>学生 / 成绩</td><td>可见范围：最小 / 全量</td><td class="pass">通过</td><td>最小仅总分，逐题/答案/解析为空；开启后 4 行；s14-result</td></tr>
+<tr><td>S18</td><td>学生 / 已交卷</td><td>已交卷页与刷新保持</td><td class="pass">通过</td><td>预置答卷条件下进入 S5；s11-submitted</td></tr>
+<tr><td>S19</td><td>学生 / 重新进入</td><td>已交卷后再次进入显示“已交卷”</td><td class="fail">失败</td><td>严重 B3；s13-stay-submitted</td></tr>
+<tr><td>S20</td><td>学生 / 留场</td><td>最后 15 分钟交卷显示留场等待</td><td class="partial">未覆盖</td><td>API 留场交卷通过；UI 受 B3 影响未能验证留场页</td></tr>
+<tr><td>T1</td><td>教师 / 试卷</td><td>试卷列表、4 题详情、题型/分值/采分点展示</td><td class="pass">通过</td><td>s t01-papers、t02-paper-detail</td></tr>
+<tr><td>T2</td><td>教师 / 班级</td><td>班级列表与名单、导入入口</td><td class="pass">通过</td><td>s t03-classes</td></tr>
+<tr><td>T3</td><td>教师 / 发布</td><td>迟到开关默认 15 分钟、关闭说明、可见范围、窗口预演</td><td class="pass">通过</td><td>s t05-publish-modal</td></tr>
+<tr><td>T4</td><td>教师 / 发布</td><td>未勾选学校授权时发布按钮置灰</td><td class="fail">失败</td><td>按钮未禁用，点击后才报错（次要）；s t05</td></tr>
+<tr><td>T5</td><td>教师 / 监控</td><td>概览、考生状态、迟到/缺考名单、告警</td><td class="pass">通过</td><td>s t06-monitor、t07-monitor-late</td></tr>
+<tr><td>T6</td><td>教师 / 补考</td><td>从名单勾选生成独立补考场次、独立口令</td><td class="pass">通过</td><td>第 1 轮，名单 12 人（该班未参加原场者均缺考），s t08/t09</td></tr>
+<tr><td>T7</td><td>教师 / 阅卷</td><td>待确认队列、AI 建议分、教师确认</td><td class="pass">通过</td><td>AI=0，教师=12，差异 80%</td></tr>
+<tr><td>T8</td><td>教师 / 成绩</td><td>成绩列表、发布约束、差异复核</td><td class="pass">通过</td><td>待确认/待复核均 409 阻塞；复核后发布成功；s t11-results</td></tr>
+<tr><td>T9</td><td>教师 / 导出</td><td>XLSX / PDF 导出</td><td class="partial">未覆盖</td><td>本轮未重复执行导出（前序开发自测通过，不作为本轮证据）</td></tr>
+<tr><td>T10</td><td>教师 / 设置</td><td>风险默认值、阈值说明</td><td class="pass">通过</td><td>s 08-teacher-settings</td></tr>
+<tr><td>T11</td><td>教师 / 发布</td><td>时长 ≤45 分钟标记“已折算”</td><td class="fail">失败</td><td>45 分钟场次 scaled=false、显示“标准场次”（代码为 &lt;45；需求为 ≤45，次要）</td></tr>
+<tr><td>A1</td><td>管理 / 看板</td><td>概览指标与运行状态</td><td class="pass">通过</td><td>s a01-dashboard</td></tr>
+<tr><td>A2</td><td>管理 / 组织</td><td>年级/班级、组织树</td><td class="pass">通过</td><td>s a02-org</td></tr>
+<tr><td>A3</td><td>管理 / 账号</td><td>账号列表、角色、状态</td><td class="pass">通过</td><td>s a03-accounts</td></tr>
+<tr><td>A4</td><td>管理 / 审计</td><td>审计检索、关键动作留痕</td><td class="pass">通过</td><td>含 grading.confirm、diff_review、result.publish、sampling.draw；s a04-audit</td></tr>
+<tr><td>A5</td><td>管理 / 抽查</td><td>抽查比例、样本、只读、不改分</td><td class="pass">通过</td><td>1 条样本，抽查前后分数一致；s a05-sampling</td></tr>
+<tr><td>A6</td><td>管理 / 配置</td><td>系统配置、保留策略</td><td class="pass">通过</td><td>审计保留 36 个月；s a06-settings</td></tr>
+</table>
+
+<h2>5. 边界用例与容量</h2>
+<table>
+<tr><th style="width:190px">用例</th><th>实际结果</th><th style="width:70px">结果</th></tr>
+<tr><td>交卷窗口开始前服务端提交</td><td>409 SUBMIT_WINDOW_LOCKED，答案仍在，submissions=0</td><td class="pass">通过</td></tr>
+<tr><td>迟到 15 分钟拦截</td><td>409 LATE_ENTRY_CLOSED，late_absent，无会话</td><td class="pass">通过</td></tr>
+<tr><td>关闭迟到限制</td><td>允许入场，deadline=场次结束，差 0ms</td><td class="pass">通过</td></tr>
+<tr><td>迟到考生交卷窗口</td><td>交卷被拒 409，retryAfter=1800</td><td class="fail">失败</td></tr>
+<tr><td>并发幂等提交</td><td>5 请求 5×200，1 个 submissionId，DB 1 行</td><td class="pass">通过</td></tr>
+<tr><td>刷新/断线恢复</td><td>服务端答案可重拉；浏览器刷新选中项保持</td><td class="pass">通过</td></tr>
+<tr><td>切屏只记录</td><td>服务端 +1；首次无提醒层</td><td class="fail">失败</td></tr>
+<tr><td>弹窗不计切屏</td><td>打开/关闭交卷弹层 behavior 0→0</td><td class="pass">通过</td></tr>
+<tr><td>成绩可见范围</td><td>最小隐藏逐题/答案/解析；全量显示 4 行</td><td class="pass">通过</td></tr>
+<tr><td>待确认/待复核阻塞发布</td><td>均 409；复核后发布成功；学生总分 12</td><td class="pass">通过</td></tr>
+<tr><td>超时强制交卷</td><td>auto_submitted，submit_type=auto</td><td class="pass">通过</td></tr>
+<tr><td>迟到/缺考补考生成</td><td>独立 makeup 场次、独立口令、名单 12、审计留痕</td><td class="pass">通过</td></tr>
+<tr><td>IDOR 越权</td><td>访问他人 attempt 返回 403</td><td class="pass">通过</td></tr>
+<tr><td>审计/抽查</td><td>关键动作可检索；抽查样本 1，分数不变</td><td class="pass">通过</td></tr>
+</table>
+
+<h3>容量与提交峰值（本机单节点，客户端并发 50）</h3>
+<table>
+<tr><th>档位</th><th>在线会话/已开考</th><th>保存 P95</th><th>交卷数</th><th>交卷 P95</th><th>重复/丢失</th><th>结论</th></tr>
+<tr><td>500 人</td><td>500 / 500</td><td>52 ms</td><td>150</td><td>130 ms</td><td>0 / 0</td><td class="pass">通过</td></tr>
+<tr><td>1000 人</td><td>1000 / 1000</td><td>50 ms</td><td>300</td><td>120 ms</td><td>0 / 0</td><td class="pass">通过</td></tr>
+<tr><td>2000 人</td><td>2000 / 2000</td><td>45 ms</td><td>600</td><td>103 ms</td><td>0 / 0</td><td class="pass">通过</td></tr>
+</table>
+<p class="small">口径：准入 p95 42–73ms、开考 p95 66–73ms；交卷为 2 分钟内 30% 集中提交的近似（600 并发批次）。满足 AC-CAP-02 的接口时延与“无重复交卷/无丢失”。未测首屏 P95、未在云环境/WAF/多实例下复测，AC-CAP-01/03 只能判“本地部分通过”。</p>
+
+<h2>6. 试卷解析试点</h2>
+<p>样本为自建合成样卷（标准、手工编号、公式图片、分值缺失、扫描件、文字 PDF、旧版 .doc），用于在真实教师试卷到位前暴露解析边界；不代表 R-27 的 5 份真实试卷结果。</p>
+<table>
+<tr><th>样本</th><th>预期</th><th>实际</th><th>结果</th><th>失败样例</th></tr>
+<tr><td><a href="samples/clean.docx">clean.docx</a></td><td>6 题：单选×2、多选、判断、填空、简答；10/10/10/5/10/15</td><td>完全一致，耗时 0.4s</td><td class="pass">通过</td><td>—</td></tr>
+<tr><td><a href="samples/manual.docx">manual.docx</a></td><td>4 题（1、/（2）/②/④ 手工编号）</td><td>仅 1 题；题干“线性表采用链式存储时…通过表示”丢失括号与后续题</td><td class="fail">失败</td><td>切题 1/4；手工编号无法识别</td></tr>
+<tr><td><a href="samples/formula-image.docx">formula-image.docx</a></td><td>2 道单选，题干含矩阵/积分图片</td><td>2 题、题型正确，但公式图片完全未进入文本，题干变为“设矩阵 A 如下…：”“计算定积分：”且无待确认提示</td><td class="fail">失败</td><td>公式图片丢失；s p02-formula-parsed</td></tr>
+<tr><td><a href="samples/missing.docx">missing.docx</a></td><td>4 题；分值缺失应高亮待确认</td><td>4 题，但每题被静默赋 5 分，无缺分值标记</td><td class="fail">失败</td><td>分值缺失被默认值掩盖；s p03-missing-scores</td></tr>
+<tr><td><a href="samples/scanned.pdf">scanned.pdf</a></td><td>上传时明确拒绝、不入解析队列</td><td>上传 200 并创建试卷，后台任务失败 SCANNED_PDF_UNSUPPORTED</td><td class="fail">失败</td><td>非即时拒绝；用户需等待任务失败</td></tr>
+<tr><td><a href="samples/clean.pdf">clean.pdf</a></td><td>文字型 PDF 解析 6 题</td><td>6 题，类型/分值一致</td><td class="pass">通过</td><td>—</td></tr>
+<tr><td><a href="samples/clean.doc">clean.doc</a></td><td>旧版 .doc 即时拒绝</td><td>422，提示“仅支持 docx 与文字型 PDF；扫描件、图片与 doc 暂不支持”</td><td class="pass">通过</td><td>—</td></tr>
+</table>
+<p><b>准确率：</b>切题 19/22 = <b>86.4%</b>（P2 仅 1/4）；已切出题目的题型识别 19/19 = <b>100%</b>；扫描件即时识别 0/1。按 R-27（切题 ≥95%、题型 ≥90%、单卷人工修正 ≤5 分钟）<b>未达门槛</b>；且尚无 5 份真实试卷，需真实试卷到位后复测。</p>
+<div class="shots">
+<figure><img src="shots/p01-manual-parsed.png" alt="手工编号解析结果"><figcaption>手工编号样本：只切出 1 题</figcaption></figure>
+<figure><img src="shots/p02-formula-parsed.png" alt="公式图片解析结果"><figcaption>公式图片样本：题干缺公式，2 题靠文字切分</figcaption></figure>
+<figure><img src="shots/p03-missing-scores.png" alt="分值缺失解析结果"><figcaption>分值缺失样本：4 题被自动赋 5 分</figcaption></figure>
+<figure><img src="shots/p00-parser-papers.png" alt="解析样本试卷列表"><figcaption>解析试点试卷列表</figcaption></figure>
+</div>
+
+<h2>7. 截图证据</h2>
+<div class="shots">
+<figure><img src="shots/s01-home.png" alt="学生首页"><figcaption>学生首页：进行中/已结束场次</figcaption></figure>
+<figure><img src="shots/s03-notice.png" alt="考前须知"><figcaption>考前须知：15 分钟迟到规则与弹窗口径</figcaption></figure>
+<figure><img src="shots/s04-exam-desktop.png" alt="桌面答题页"><figcaption>桌面答题页：左右分栏</figcaption></figure>
+<figure><img src="shots/s05-autosave.png" alt="自动保存"><figcaption>自动保存与答题卡同步</figcaption></figure>
+<figure><img src="shots/s08-mobile-drawer.png" alt="移动答题卡"><figcaption>390×844 答题卡抽屉</figcaption></figure>
+<figure><img src="shots/s09-mobile.png" alt="移动答题页"><figcaption>390×844 上下布局</figcaption></figure>
+<figure><img src="shots/s10-submit-modal.png" alt="交卷确认"><figcaption>交卷确认：未答统计，不计切屏</figcaption></figure>
+<figure><img src="shots/s11-submitted.png" alt="已交卷"><figcaption>已交卷页（预置答卷条件）</figcaption></figure>
+<figure><img src="shots/s14-result.png" alt="成绩页"><figcaption>成绩页：逐题得分与解析</figcaption></figure>
+<figure><img src="shots/s15-new-attempt-blank.png" alt="新考生空白页"><figcaption>阻断 B1：新考生进入后空白</figcaption></figure>
+<figure><img src="shots/s17-late-window-locked.png" alt="迟到考生禁交"><figcaption>阻断 B2：开考 40 分钟仍显示禁止交卷段</figcaption></figure>
+<figure><img src="shots/s07-switch-no-overlay.png" alt="首次切屏无提醒"><figcaption>严重 B4：首次切屏无提醒层</figcaption></figure>
+<figure><img src="shots/s13-stay-submitted.png" alt="重新进入停在入口"><figcaption>严重 B3：已交卷重新进入停在入口</figcaption></figure>
+<figure><img src="shots/t05-publish-modal.png" alt="发布弹层"><figcaption>发布弹层：迟到开关与可见范围</figcaption></figure>
+<figure><img src="shots/t07-monitor-late.png" alt="迟到缺考名单"><figcaption>考场监控：迟到/缺考名单</figcaption></figure>
+<figure><img src="shots/t09-makeup-created.png" alt="补考生成"><figcaption>补考场次生成与独立口令</figcaption></figure>
+<figure><img src="shots/t10-grading.png" alt="阅卷工作台"><figcaption>阅卷工作台与 AI 建议区</figcaption></figure>
+<figure><img src="shots/a04-audit.png" alt="审计日志"><figcaption>审计日志</figcaption></figure>
+<figure><img src="shots/a05-sampling.png" alt="评阅抽查"><figcaption>管理员评阅抽查</figcaption></figure>
+<figure><img src="shots/a01-dashboard.png" alt="管理看板"><figcaption>管理端看板</figcaption></figure>
+</div>
+
+<h2>8. 未覆盖与限制</h2>
+<ul>
+<li>真实教师试卷 5 份与真实扫描件（R-27 验收门槛）未到位；本轮仅合成样本。</li>
+<li>云部署相关：HTTPS/HSTS、对象存储私有桶与签名 URL、WAF/IP 限流、每日备份与恢复演练、RPO/RTO，均未在本沙箱验证。</li>
+<li>真实大模型 API：仍为 mock；未验证真实厂商时延、计费量与失败重试。AI 脱敏字段、非法输出转人工已由前序测试覆盖，本轮未重复。</li>
+<li>本轮未复跑 XLSX/PDF 导出、500 行名单导入、首次登录强制改密、通知中心。</li>
+<li>容量测试为本机单节点、客户端并发 50、真实浏览器首屏未纳入；不能替代 2000 人云环境压测。</li>
+<li>切屏用例通过模拟 Page Visibility 事件触发（headless 浏览器切换标签页不改变 visibilityState），与真实标签页切换仍有环境差异。</li>
+</ul>
+
+<h2>9. 复现与原始结果</h2>
+<ul>
+<li>原始结果：<a href="results/api-pre.json">api-pre.json</a>、<a href="results/api-post.json">api-post.json</a>、<a href="results/ui.json">ui.json</a>、<a href="results/ui-targeted.json">ui-targeted.json</a>、<a href="results/parser-summary.json">parser-summary.json</a>、<a href="results/capacity-500.json">capacity-500.json</a>、<a href="results/capacity-1000.json">capacity-1000.json</a>、<a href="results/capacity-2000.json">capacity-2000.json</a>。</li>
+<li>解析样本：<a href="samples/clean.docx">clean.docx</a>、<a href="samples/manual.docx">manual.docx</a>、<a href="samples/formula-image.docx">formula-image.docx</a>、<a href="samples/missing.docx">missing.docx</a>、<a href="samples/scanned.pdf">scanned.pdf</a>、<a href="samples/clean.pdf">clean.pdf</a>、<a href="samples/clean.doc">clean.doc</a>。</li>
+<li>关键复现：B1 学生端“验收-运行中答题”使用 许青禾 / 2024103009；B2 使用 沈书言 / 2024103003 于“验收-交卷与差异”；B3 使用 苏念 / 2024103005 于“验收-留场交卷”；B4 使用运行中答卷并触发 hidden。</li>
+</ul>
+
+<p class="small">报告生成：2026-12-15；测试与记录过程中未修改业务代码、未调整业务规则。真实教师试卷上传后可补测 R-27 与真实格式兼容性。</p>
+</main>
+</body>
+</html>

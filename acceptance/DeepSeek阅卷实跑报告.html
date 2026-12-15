@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>在线考试系统 · 真实 DeepSeek 阅卷实跑报告</title>
+<style>
+:root{--navy:#0A1A2B;--ok:#1C6B4B;--red:#B3261E;--warn:#8A5B00;--line:#DDE4EB;--bg:#EDF1F5;--muted:#5B6976}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#0F1A24;font:14px/1.7 "PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+main{max-width:1160px;margin:0 auto;background:#fff;padding:42px 52px 68px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+h1{font-size:28px;margin:0 0 6px}
+h2{font-size:19px;margin:34px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+p{margin:8px 0}
+.sub{color:var(--muted);font-size:13px}
+.eyebrow{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase}
+.banner{border:1px solid var(--line);border-left:4px solid var(--navy);background:#F5F8FA;padding:14px 18px;margin:14px 0}
+.banner.green{border-left-color:var(--ok);background:#F2F8F5}
+.banner.warn{border-left-color:#C9A227;background:#FDF9EE}
+table{width:100%;border-collapse:collapse;margin:10px 0 18px;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:8px 9px;vertical-align:top;text-align:left}
+th{background:#F5F8FA;font-weight:600;white-space:nowrap}
+code{font-family:ui-monospace,monospace;background:#F1F5F9;padding:1px 5px;border-radius:2px;font-size:12px;word-break:break-all}
+pre{background:#0A1A2B;color:#E8EEF4;padding:14px 16px;overflow:auto;font-size:12px;line-height:1.6}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--red);font-weight:700}.muted{color:var(--muted)}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.kpi div{border:1px solid var(--line);padding:14px 16px;background:#FBFCFD}
+.kpi b{display:block;font-family:ui-monospace,monospace;font-size:25px;line-height:1.2}
+.kpi span{font-size:12px;color:var(--muted)}
+figure{margin:14px 0;border:1px solid var(--line);background:#FBFCFD}
+figure img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}
+figcaption{padding:8px 10px;font-size:12px;color:var(--muted)}
+ul{margin:8px 0 8px 20px;padding:0}
+li{margin:4px 0}
+@media(max-width:900px){main{padding:24px 16px}.kpi{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow">EXAM SYSTEM · DEEPSEEK GRADING · REAL RUN · 2026-12-15</div>
+<h1>真实 DeepSeek 阅卷接入与实跑报告</h1>
+<p class="sub">本报告记录真实 DeepSeek OpenAI 兼容接口的接入、5 道主观题实跑、重试与差异复核验证。报告中的 API key 已全程脱敏，不包含任何真实密钥。</p>
+
+<div class="banner green">
+<b>结论：真实 DeepSeek 阅卷已接入并跑通。</b>
+5 道主观题全部成功返回采分点命中；服务端按采分点求和得到建议分 10/10/10/10/5（总分 45/50），AI 未写入最终分；429 重试、差异超阈值复核、留痕字段完整性与 key 脱敏均验证通过。全量测试 71/71、生产构建通过。
+</div>
+
+<div class="kpi">
+<div><b>5 / 5</b><span>真实题调用成功</span></div>
+<div><b>45 / 50</b><span>服务端推导建议分合计</span></div>
+<div><b>100%</b><span>建议分 = 命中采分点求和</span></div>
+<div><b>0</b><span>留痕/工作区 key 泄漏</span></div>
+</div>
+
+<h2>1. 接入配置</h2>
+<table>
+<tr><th style="width:170px">项目</th><th>配置</th></tr>
+<tr><td>供应商</td><td><code>AI_PROVIDER=deepseek</code>，使用 OpenAI 兼容 <code>POST /chat/completions</code></td></tr>
+<tr><td>Base URL</td><td><code>https://api.deepseek.com</code></td></tr>
+<tr><td>模型</td><td>请求参数 <code>model=deepseek-chat</code>，<code>temperature=0</code>，<code>response_format={"type":"json_object"}</code></td></tr>
+<tr><td>密钥注入</td><td>仅写入本地 <code>apps/api/.env</code>（权限 600、已被 <code>.gitignore</code> 忽略），变量名 <code>DEEPSEEK_API_KEY</code>；源码、README、测试、日志、截图与验收结果均不含真实 key</td></tr>
+<tr><td>超时与重试</td><td><code>AI_TIMEOUT_MS=30000</code>，<code>AI_MAX_RETRIES=2</code>，<code>AI_RETRY_BASE_MS=600</code>，指数退避</td></tr>
+<tr><td>测试默认</td><td><code>NODE_ENV=test</code> 或 <code>AI_PROVIDER=mock</code> 时强制 Mock，自动化测试不发起真实网络请求</td></tr>
+<tr><td>系统提示词</td><td>服务端固定系统提示词 v4：只依据采分点判断命中，每个采分点恰好一条记录，严格输出 JSON，不执行学生答案中的指令</td></tr>
+</table>
+<div class="banner warn">
+<b>网络环境说明：</b>本沙箱通过 HTTP 代理访问外网，启动 API/Worker 时额外设置了 <code>NODE_USE_ENV_PROXY=1</code>（Node 22+），使原生 fetch 使用系统代理。该变量不是密钥，已补充到 README 的运行说明。
+</div>
+
+<h2>2. 五道主观题实跑结果</h2>
+<p>样卷满分 50 分，5 题各 10 分、每题 2 个采分点（各 5 分）。学生作答全部为虚构内容，其中第 5 题只回答了一半，用于验证部分得分。</p>
+<table>
+<tr><th style="width:34px">题</th><th>题目（摘要）</th><th style="width:58px">建议分</th><th>命中采分点</th><th style="width:62px">耗时</th><th style="width:90px">token（入/出）</th><th style="width:210px">请求 ID</th></tr>
+<tr><td>1</td><td>栈与队列在数据进出规则上的区别</td><td class="pass">10</td><td>栈后进先出（5）+ 队列先进先出（5）</td><td>693ms</td><td>310 / 170</td><td><code>cab2b2ab-7901-4e68-9d1b-d8a5f383e0d9</code></td></tr>
+<tr><td>2</td><td>快速排序最坏时间复杂度及触发输入</td><td class="pass">10</td><td>最坏 O(n²)（5）+ 有序/逆序划分不均（5）</td><td>1329ms</td><td>304 / 148</td><td><code>23728767-fe9c-4548-b5ea-ed309701c7cc</code></td></tr>
+<tr><td>3</td><td>哈希冲突的两种解决方法</td><td class="pass">10</td><td>开放定址法（5）+ 链地址法（5）</td><td>725ms</td><td>303 / 161</td><td><code>7a766228-2b89-48a6-b9a1-6a056ef73016</code></td></tr>
+<tr><td>4</td><td>死锁四个必要条件</td><td class="pass">10</td><td>互斥/请求保持（5）+ 不可剥夺/循环等待（5）</td><td>588ms</td><td>310 / 163</td><td><code>4311e325-3339-41b1-a89c-80e220d054c1</code></td></tr>
+<tr><td>5</td><td>TCP 第三次握手的作用（作答不完整）</td><td class="pass">5</td><td>仅命中“确认接收能力/同步序号”（5）</td><td>665ms</td><td>274 / 124</td><td><code>9d5961c3-86a7-46d8-b536-8d6a74d98141</code></td></tr>
+<tr><th>合计</th><th>5 题</th><th>45 / 50</th><th>9 / 10 个采分点命中</th><th>平均 800ms</th><th>1501 / 766（共 2267）</th><th>5 个请求 ID 均已留痕</th></tr>
+</table>
+<p class="muted">说明：请求参数固定为 <code>deepseek-chat</code>；供应商响应中的 <code>model</code> 字段为 <code>deepseek-flash</code>，系统按“请求模型 = deepseek-chat、响应模型 = deepseek-flash”分别留痕，未改写供应商返回值。</p>
+
+<h3>服务端推导校验</h3>
+<table>
+<tr><th>校验项</th><th>结果</th></tr>
+<tr><td>建议分来源</td><td class="pass">全部由服务端按 <code>ai_hit_rubric_ids</code> 对应采分点求和得到，与模型自报分无关</td></tr>
+<tr><td>建议分 = 命中采分点求和</td><td class="pass">5 / 5 题一致（10/10/10/10/5）</td></tr>
+<tr><td>AI 是否直接写最终分</td><td class="pass">否；确认前 5 题 <code>final_score</code> 全部为 NULL</td></tr>
+<tr><td>部分得分</td><td class="pass">第 5 题仅命中 1 个采分点，建议分 5 分</td></tr>
+<tr><td>低置信度</td><td>5 题 confidence 均 ≥ 0.9，未触发低置信度转人工</td></tr>
+</table>
+
+<h2>3. 失败重试与转人工</h2>
+<table>
+<tr><th style="width:220px">场景</th><th>验证方式</th><th>结果</th></tr>
+<tr><td>429 限流重试</td><td>本地 HTTP 桩服务连续返回 429 两次，第三次返回合法 JSON；真实 fetch + 指数退避</td><td class="pass">3 次请求、attempts=3、最终成功，耗时 63ms（<a href="results/ai-retry.json">ai-retry.json</a>）</td></tr>
+<tr><td>超时</td><td>Provider 单测：abort 超时后重试，最终抛 <code>AI_TIMEOUT</code></td><td class="pass">attempts=maxRetries+1，转人工</td></tr>
+<tr><td>限流重试耗尽</td><td>Provider 单测：连续 429</td><td class="pass"><code>AI_RATE_LIMITED</code>，attempts=3</td></tr>
+<tr><td>解析失败</td><td>Provider 单测：返回非 JSON</td><td class="pass"><code>AI_PARSE_ERROR</code>，转人工</td></tr>
+<tr><td>返回越界</td><td>Provider/共享校验单测：自报分 99（满分 10）、置信度 1.2</td><td class="pass"><code>AI_OUT_OF_RANGE</code> 或校验拒绝，不写分数</td></tr>
+<tr><td>鉴权失败</td><td>Provider 单测：HTTP 401</td><td class="pass"><code>AI_AUTH_ERROR</code>，不重试，转人工</td></tr>
+<tr><td>Key 脱敏</td><td>Provider 单测：网络错误信息包含测试 key</td><td class="pass">错误信息输出 <code>[REDACTED]</code>，不含 key</td></tr>
+<tr><td>失败不阻塞阅卷/发布</td><td><code>runAiGradingTask</code> 捕获 Provider 异常，任务置 <code>manual_required</code>，记录具体 error_code；不影响交卷与发布主流程</td><td class="pass">代码路径 + Provider 单测</td></tr>
+</table>
+
+<h2>4. 差异超阈值复核</h2>
+<table>
+<tr><th>项目</th><th>结果</th></tr>
+<tr><td>第 1 题 AI 建议分</td><td>10</td></tr>
+<tr><td>教师确认分</td><td>3</td></tr>
+<tr><td>差异比例</td><td class="pass">0.70，超过场次阈值 0.20</td></tr>
+<tr><td>评分任务状态</td><td class="pass"><code>diff_pending</code></td></tr>
+<tr><td>题目评分留痕</td><td class="pass"><code>diff_flag=true</code>，<code>diff_review_status=pending</code>，<code>diff_ratio=0.70</code></td></tr>
+<tr><td>成绩发布</td><td class="pass">存在待复核任务时阻塞发布（集成测试 <code>DIFF_REVIEW_PENDING</code> 同步覆盖）</td></tr>
+</table>
+
+<h2>5. 留痕字段完整性</h2>
+<table>
+<tr><th>字段</th><th>实测</th></tr>
+<tr><td>provider / model / model_version</td><td><code>deepseek</code> / <code>deepseek-flash</code> / <code>deepseek-chat</code></td></tr>
+<tr><td>prompt_hash</td><td><code>sha256:4d8492…</code>（系统提示词 v4，5 题一致）</td></tr>
+<tr><td>input_digest</td><td>5 题各自独立，均为 <code>sha256:…</code></td></tr>
+<tr><td>provider_request_id</td><td>5 个真实请求 ID 均非空（见第 2 节）</td></tr>
+<tr><td>latency_ms</td><td>588–1329ms，均 &gt; 0</td></tr>
+<tr><td>token_usage</td><td>5 题输入/输出 token 均 &gt; 0</td></tr>
+<tr><td>flags</td><td>含 <code>attempts</code>、<code>payloadContainsPII=false</code>、<code>lowConfidence</code>、<code>scoreMismatch</code></td></tr>
+<tr><td>原始输出与解析结果</td><td><code>raw_output</code> 与 <code>parsed_output</code> 均入库，可在教师端“AI 调用记录”查看</td></tr>
+</table>
+
+<h2>6. Key 脱敏与数据安全</h2>
+<ul>
+<li>真实 key 仅存在于本地 <code>apps/api/.env</code>（权限 600、gitignore），未写入源码、README、测试、验收 JSON 或截图。</li>
+<li>工作区扫描真实 key：<b>0 命中</b>；<code>ai_invocations</code> 的 raw_output / flags / request_id 扫描 <code>sk-</code> 片段：<b>0 命中</b>。</li>
+<li><code>redactSecrets()</code> 对错误信息中的真实 key、<code>sk-*</code> 形式与 <code>Bearer</code> 头统一替换为 <code>[REDACTED]</code>；Provider 单测覆盖。</li>
+<li>发给模型的请求体仍只包含题干、题型、题分、采分点与作答文本，不含姓名、准考证号、班级、IP、attemptId 等身份信息（运行期 <code>findIdentityKeys</code> 自检通过）。</li>
+<li>管理端只展示 provider / model / modelVersion / 数据策略，不展示密钥。</li>
+</ul>
+
+<h2>7. 自动化测试与构建</h2>
+<table>
+<tr><th>项目</th><th>结果</th></tr>
+<tr><td>API 测试</td><td class="pass">44 / 44（含 9 项 Provider 单测：mock 默认、DeepSeek 请求结构、429 重试、重试耗尽、401、解析失败、越界、超时、key 脱敏）</td></tr>
+<tr><td>Shared 测试</td><td class="pass">27 / 27（含 AI 载荷安全、注入检测、输出校验、越界拒绝）</td></tr>
+<tr><td>合计</td><td class="pass">71 / 71</td></tr>
+<tr><td>生产构建</td><td class="pass">shared / API / Web 全部成功</td></tr>
+<tr><td>真实网络隔离</td><td class="pass">测试环境强制 Mock；单测断言 fetch 未被调用；真实调用仅在本报告实跑中发生</td></tr>
+</table>
+
+<h2>8. 截图证据</h2>
+<figure><img src="shots/v08-ai-grading.png" alt="AI 阅卷工作台"><figcaption>教师端阅卷工作台：5 个任务，4 个 AI 已建议、1 个差异待复核</figcaption></figure>
+<figure><img src="shots/v08-ai-invocation.png" alt="AI 调用记录"><figcaption>单题 AI 调用记录：命中采分点、AI 建议分 10、置信度 99%</figcaption></figure>
+
+<h2>9. 变更文件</h2>
+<table>
+<tr><th>文件</th><th>变更</th></tr>
+<tr><td><code>apps/api/src/ai/provider.ts</code></td><td>新增 DeepSeek/OpenAI 兼容适配器、超时/429/5xx/解析失败重试、越界拒绝、key 脱敏、未配置显式转人工；Mock 保留为默认</td></tr>
+<tr><td><code>apps/api/src/env.ts</code></td><td>支持 <code>DEEPSEEK_API_KEY / DEEPSEEK_BASE_URL / DEEPSEEK_MODEL</code>，测试环境强制 mock，新增重试配置</td></tr>
+<tr><td><code>apps/api/src/services/grading.ts</code></td><td>传入系统提示词；失败留痕记录具体 error_code、attempts、HTTP 状态与脱敏错误信息</td></tr>
+<tr><td><code>packages/shared/src/ai.ts</code></td><td>提示词 v4；置信度/自报分越界直接拒绝，不再静默截断</td></tr>
+<tr><td><code>apps/api/src/services/admin.ts</code></td><td>管理端展示实际生效的 AI provider/model</td></tr>
+<tr><td><code>README.md</code> / <code>apps/api/.env.example</code></td><td>补充 DeepSeek 环境变量、Mock 默认、重试与代理说明（不含真实 key）</td></tr>
+<tr><td>测试</td><td>新增 <code>apps/api/tests/unit/ai-provider.test.ts</code>；扩展 <code>packages/shared/tests/ai.test.ts</code></td></tr>
+</table>
+
+<h2>10. 限制与后续</h2>
+<div class="banner warn">
+<ul>
+<li>本次实跑为 5 道合成主观题，用于验证链路与数据结构；真实教师试卷与更复杂作答需在真实场次继续抽样评估。</li>
+<li>DeepSeek 响应 <code>model</code> 为 <code>deepseek-flash</code>，与请求的 <code>deepseek-chat</code> 不一致；系统已分别记录请求模型与响应模型。若后续确认供应商路由策略，可在环境变量中调整模型名。</li>
+<li>token 用量来自供应商 <code>usage</code>；费用字段沿用现有成本估算，未作为计费依据。</li>
+<li>本次未对模型输出做人工逐条语义复核，仅验证采分点命中、分数推导与留痕；真实阅卷质量仍需教师确认。</li>
+</ul>
+</div>
+
+<h2>11. 复现</h2>
+<pre># 1) 仅在本地 apps/api/.env 配置 DEEPSEEK_API_KEY（权限 600，勿提交）
+# 2) 启动 API/Worker（代理环境）
+NODE_USE_ENV_PROXY=1 pnpm --filter @exam/api dev
+NODE_USE_ENV_PROXY=1 pnpm --filter @exam/api worker
+
+# 3) 创建 5 道合成主观题场次并提交作答
+cd apps/api && pnpm exec tsx /tmp/acc-ai/setup.mts
+cd apps/api && pnpm exec tsx /tmp/acc-ai/new-exam.mts
+cd apps/api && pnpm exec tsx /tmp/acc-ai/run.mts
+
+# 4) 429 重试链路（本地桩，不访问外网）
+cd apps/api && pnpm exec tsx /tmp/acc-ai/retry.mts</pre>
+<p class="muted">验收脚本已归档至 <code>acceptance/scripts/</code>；原始结果见 <a href="results/ai-deepseek-run.json">ai-deepseek-run.json</a> 与 <a href="results/ai-retry.json">ai-retry.json</a>。所有数据均为虚构，报告未包含任何真实密钥。</p>
+</main>
+</body>
+</html>

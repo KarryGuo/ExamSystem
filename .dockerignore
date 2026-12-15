@@ -1,0 +1,11 @@
+node_modules
+**/node_modules
+apps/*/dist
+apps/web/dist
+apps/api/.exam-data
+apps/api/storage-test
+apps/api/storage
+storage
+*.log
+.env
+.git

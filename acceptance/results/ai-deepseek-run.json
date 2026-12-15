@@ -1,0 +1,207 @@
+{
+  "generatedAt": "2026-12-15T09:59:38.942Z",
+  "examId": "01a27924-88a0-79b9-b695-3c9a140abea3",
+  "attemptId": "01a27924-9edb-785c-bda3-f1ca4c16a11c",
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "modelVersion": "deepseek-chat",
+  "allSucceeded": true,
+  "allDerived": true,
+  "noFinalWritten": true,
+  "rows": [
+    {
+      "no": 1,
+      "stem": "简述栈与队列在数据进出规则上的主要区别，并分别给出一种典型应用场景。",
+      "suggestedScore": 10,
+      "derivedFromHits": 10,
+      "suggestedEqualsDerived": true,
+      "hitRubricIds": [
+        "01a27922-8526-7a40-a789-bd19f51698f4",
+        "01a27922-8526-7e3e-9a26-5dab70b9ea1f"
+      ],
+      "hitRubrics": [
+        "说明栈是后进先出（LIFO）（5分）",
+        "说明队列是先进先出（FIFO）（5分）"
+      ],
+      "finalScoreBeforeConfirm": null,
+      "taskStatus": "ai_suggested",
+      "aiStatus": "succeeded",
+      "errorCode": null,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "modelVersion": "deepseek-chat",
+      "requestId": "cab2b2ab-7901-4e68-9d1b-d8a5f383e0d9",
+      "latencyMs": 693,
+      "tokenUsage": {
+        "input": 310,
+        "output": 170
+      },
+      "status": "succeeded",
+      "flags": {
+        "attempts": 1,
+        "lowConfidence": false,
+        "scoreMismatch": false,
+        "payloadContainsPII": false
+      },
+      "promptHash": "sha256:4d849207f8e15f4b8a7476493e9ed8531013ef3e6d0e8576fb98c607574dda84",
+      "inputDigest": "sha256:c4f3e6b21a8bb495cc687a7a1aa8099f3a60b89607e9efb6c997699d9a79c579"
+    },
+    {
+      "no": 2,
+      "stem": "分析快速排序的最坏时间复杂度，并说明在什么输入下会出现该最坏情况。",
+      "suggestedScore": 10,
+      "derivedFromHits": 10,
+      "suggestedEqualsDerived": true,
+      "hitRubricIds": [
+        "01a27922-8526-7318-b03a-7d22d0278a6b",
+        "01a27922-8526-7a5e-b099-d7108e677798"
+      ],
+      "hitRubrics": [
+        "给出最坏时间复杂度 O(n²)（5分）",
+        "指出有序或逆序输入导致划分不均衡（5分）"
+      ],
+      "finalScoreBeforeConfirm": null,
+      "taskStatus": "ai_suggested",
+      "aiStatus": "succeeded",
+      "errorCode": null,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "modelVersion": "deepseek-chat",
+      "requestId": "23728767-fe9c-4548-b5ea-ed309701c7cc",
+      "latencyMs": 1329,
+      "tokenUsage": {
+        "input": 304,
+        "output": 148
+      },
+      "status": "succeeded",
+      "flags": {
+        "attempts": 1,
+        "lowConfidence": false,
+        "scoreMismatch": false,
+        "payloadContainsPII": false
+      },
+      "promptHash": "sha256:4d849207f8e15f4b8a7476493e9ed8531013ef3e6d0e8576fb98c607574dda84",
+      "inputDigest": "sha256:ba2b1f879fd0754210f8fa2072934431dd5e206329a3f9fd55e306c63eab3d02"
+    },
+    {
+      "no": 3,
+      "stem": "列举两种解决哈希冲突的常用方法，并各用一句话说明其基本思想。",
+      "suggestedScore": 10,
+      "derivedFromHits": 10,
+      "suggestedEqualsDerived": true,
+      "hitRubricIds": [
+        "01a27922-8526-7c0e-b91c-c954865b73b6",
+        "01a27922-8526-7b0b-a0df-ec2377b98090"
+      ],
+      "hitRubrics": [
+        "说明开放定址法（探测下一个空槽）（5分）",
+        "说明链地址法（同义词链表）（5分）"
+      ],
+      "finalScoreBeforeConfirm": null,
+      "taskStatus": "ai_suggested",
+      "aiStatus": "succeeded",
+      "errorCode": null,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "modelVersion": "deepseek-chat",
+      "requestId": "7a766228-2b89-48a6-b9a1-6a056ef73016",
+      "latencyMs": 725,
+      "tokenUsage": {
+        "input": 303,
+        "output": 161
+      },
+      "status": "succeeded",
+      "flags": {
+        "attempts": 1,
+        "lowConfidence": false,
+        "scoreMismatch": false,
+        "payloadContainsPII": false
+      },
+      "promptHash": "sha256:4d849207f8e15f4b8a7476493e9ed8531013ef3e6d0e8576fb98c607574dda84",
+      "inputDigest": "sha256:f033de8bfe9dad72907d651f10687c48aa638197317f1651cf9136247eb9d1b6"
+    },
+    {
+      "no": 4,
+      "stem": "简述死锁产生的四个必要条件，并说明缺少任一条件时为何不会发生死锁。",
+      "suggestedScore": 10,
+      "derivedFromHits": 10,
+      "suggestedEqualsDerived": true,
+      "hitRubricIds": [
+        "01a27922-8526-71d0-a779-1aedd38d6e07",
+        "01a27922-8526-7e32-be81-6619df06fdb6"
+      ],
+      "hitRubrics": [
+        "列出互斥与请求并保持（5分）",
+        "列出不可剥夺与循环等待，并说明四条件需同时满足（5分）"
+      ],
+      "finalScoreBeforeConfirm": null,
+      "taskStatus": "ai_suggested",
+      "aiStatus": "succeeded",
+      "errorCode": null,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "modelVersion": "deepseek-chat",
+      "requestId": "4311e325-3339-41b1-a89c-80e220d054c1",
+      "latencyMs": 588,
+      "tokenUsage": {
+        "input": 310,
+        "output": 163
+      },
+      "status": "succeeded",
+      "flags": {
+        "attempts": 1,
+        "lowConfidence": false,
+        "scoreMismatch": false,
+        "payloadContainsPII": false
+      },
+      "promptHash": "sha256:4d849207f8e15f4b8a7476493e9ed8531013ef3e6d0e8576fb98c607574dda84",
+      "inputDigest": "sha256:850d0c7ba21e36459daa292890a86d062764815eea7898198b1de53357728652"
+    },
+    {
+      "no": 5,
+      "stem": "说明 TCP 三次握手中第三次握手（ACK）的作用。",
+      "suggestedScore": 5,
+      "derivedFromHits": 5,
+      "suggestedEqualsDerived": true,
+      "hitRubricIds": [
+        "01a27922-8526-79f3-8564-dd257e7c5493"
+      ],
+      "hitRubrics": [
+        "确认客户端接收/发送能力或同步序号（5分）"
+      ],
+      "finalScoreBeforeConfirm": null,
+      "taskStatus": "ai_suggested",
+      "aiStatus": "succeeded",
+      "errorCode": null,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "modelVersion": "deepseek-chat",
+      "requestId": "9d5961c3-86a7-46d8-b536-8d6a74d98141",
+      "latencyMs": 665,
+      "tokenUsage": {
+        "input": 274,
+        "output": 124
+      },
+      "status": "succeeded",
+      "flags": {
+        "attempts": 1,
+        "lowConfidence": false,
+        "scoreMismatch": false,
+        "payloadContainsPII": false
+      },
+      "promptHash": "sha256:4d849207f8e15f4b8a7476493e9ed8531013ef3e6d0e8576fb98c607574dda84",
+      "inputDigest": "sha256:2d540d33801bbac8091f8a9cf500ef71de170123ea7e204f39a344e9bfb1be96"
+    }
+  ],
+  "diffReview": {
+    "aiSuggestedScore": 10,
+    "teacherScore": 3,
+    "taskStatus": "diff_pending",
+    "diffFlag": true,
+    "diffRatio": 0.7,
+    "diffReviewStatus": "pending",
+    "pass": true
+  },
+  "ledgerComplete": true,
+  "pass": true
+}

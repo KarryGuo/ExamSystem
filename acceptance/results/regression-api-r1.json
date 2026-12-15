@@ -1,0 +1,34 @@
+{
+  "results": [
+    {
+      "id": "B1-api-empty",
+      "result": "PASS",
+      "detail": "空请求体 HTTP=422，code=VALIDATION_FAILED，field=body"
+    },
+    {
+      "id": "B1-api-blank",
+      "result": "PASS",
+      "detail": "空对象 HTTP=422，code=VALIDATION_FAILED，field=clientId"
+    },
+    {
+      "id": "B1-api-full",
+      "result": "PASS",
+      "detail": "完整请求体 HTTP=200，禁交至=开考+30min 差值=30 分钟"
+    },
+    {
+      "id": "B2-api",
+      "result": "PASS",
+      "detail": "迟到入场 HTTP=200，禁交至晚于当前=true，立即交卷 HTTP=200"
+    },
+    {
+      "id": "B3-api",
+      "result": "PASS",
+      "detail": "重进 HTTP=409，code=ALREADY_SUBMITTED，attemptId=01a278fd-9797-7a76-90bd-8ce0b767984d，status=submitted，考生=江照"
+    },
+    {
+      "id": "B4-api",
+      "result": "PASS",
+      "detail": "教师端监控 HTTP=200，许青禾 switchCount=1，alert=-"
+    }
+  ]
+}

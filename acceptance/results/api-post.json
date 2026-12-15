@@ -1,0 +1,77 @@
+{
+  "results": [
+    {
+      "id": "ACC-T7-01a",
+      "ac": "AC-T7-01 / R-36",
+      "title": "存在待确认题目时禁止发布成绩",
+      "result": "PASS",
+      "severity": "blocking",
+      "detail": "待确认 1 题，发布被拒 409：DIFF_REVIEW_PENDING"
+    },
+    {
+      "id": "ACC-T6-04a",
+      "ac": "AC-T6-04 / R-31",
+      "title": "教师分与 AI 建议分差异 >20% 进入差异复核",
+      "result": "PASS",
+      "severity": "blocking",
+      "detail": "AI=0，教师=12，差异=80.0%，状态=pending"
+    },
+    {
+      "id": "ACC-T7-01b",
+      "ac": "AC-T7-01 / D15",
+      "title": "待复核差异阻塞发布",
+      "result": "PASS",
+      "severity": "blocking",
+      "detail": "待复核差异发布被拒 409：DIFF_REVIEW_PENDING"
+    },
+    {
+      "id": "ACC-T6-05",
+      "ac": "AC-T6-05 / R-32",
+      "title": "差异复核通过后解除发布阻塞",
+      "result": "PASS",
+      "severity": "blocking",
+      "detail": "复核 resolved；发布成功 1 份"
+    },
+    {
+      "id": "ACC-T7-02",
+      "ac": "AC-T7-02 / AC-S6-01",
+      "title": "发布后学生可查成绩且与教师分一致",
+      "result": "PASS",
+      "severity": "blocking",
+      "detail": "学生成绩总分 12，与教师确认分一致"
+    },
+    {
+      "id": "ACC-A6-01",
+      "ac": "AC-A6-01 / AC-A6-03",
+      "title": "管理员抽查不修改分数",
+      "result": "PASS",
+      "severity": "blocking",
+      "detail": "抽查样本 1 条，分数未变"
+    },
+    {
+      "id": "ACC-A4-01",
+      "ac": "AC-A4-01 / AC-A4-03",
+      "title": "关键操作写入不可变审计日志",
+      "result": "PASS",
+      "severity": "blocking",
+      "detail": "审计含 grading.confirm / diff_review / result.publish / sampling.draw，共 30 条"
+    }
+  ],
+  "taskId": "01a27839-0f6f-7e0a-aab2-ae4bf8e8c3c2",
+  "attemptId": "01a27839-0f56-706a-a0cb-90bb59d6a446",
+  "diffPublish": {
+    "error": {
+      "code": "DIFF_REVIEW_PENDING",
+      "message": "存在 1 份答卷未完成阅卷或差异复核，暂不可发布",
+      "requestId": "req-bt",
+      "details": {
+        "blocked": [
+          {
+            "attemptId": "01a27839-0f56-706a-a0cb-90bb59d6a446",
+            "reason": "待确认 1 题，待复核差异 1 题"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,141 @@
+[
+  {
+    "id": "P1",
+    "file": "clean.docx",
+    "label": "标准 docx（规范编号/分值/答案）",
+    "parsedCount": 6,
+    "actualTypes": [
+      "single",
+      "single",
+      "multiple",
+      "judge",
+      "fill",
+      "analysis"
+    ],
+    "scores": [
+      10,
+      10,
+      10,
+      5,
+      10,
+      15
+    ],
+    "uploadStatus": 200,
+    "jobStatus": "succeeded",
+    "elapsedSec": 0.4,
+    "result": "PASS",
+    "failure": "切题与题型符合预期"
+  },
+  {
+    "id": "P2",
+    "file": "manual.docx",
+    "label": "手工编号（1、/（2）/②/④，部分分值缺失）",
+    "parsedCount": 1,
+    "actualTypes": [
+      "single"
+    ],
+    "scores": [
+      5
+    ],
+    "uploadStatus": 200,
+    "jobStatus": "succeeded",
+    "elapsedSec": 0.8,
+    "result": "FAIL",
+    "failure": "期望 4 题，实际 1 题；题型序列 [\"single\"]，期望 [\"single\",\"single\",\"fill\",\"judge\"]；手工编号切题结果：1:single"
+  },
+  {
+    "id": "P3",
+    "file": "formula-image.docx",
+    "label": "公式图片（2 道单选，题干含嵌入图片）",
+    "parsedCount": 2,
+    "actualTypes": [
+      "single",
+      "single"
+    ],
+    "scores": [
+      10,
+      10
+    ],
+    "uploadStatus": 200,
+    "jobStatus": "succeeded",
+    "elapsedSec": 0.8,
+    "result": "FAIL",
+    "failure": "公式图片未进入文本，题干缺失且无“待确认”提示"
+  },
+  {
+    "id": "P4",
+    "file": "missing.docx",
+    "label": "分值缺失（全卷无分值标记）",
+    "parsedCount": 4,
+    "actualTypes": [
+      "single",
+      "single",
+      "judge",
+      "analysis"
+    ],
+    "scores": [
+      5,
+      5,
+      5,
+      5
+    ],
+    "uploadStatus": 200,
+    "jobStatus": "succeeded",
+    "elapsedSec": 0.8,
+    "result": "FAIL",
+    "failure": "全卷无分值，解析静默按 5 分/题赋值，未标记待确认"
+  },
+  {
+    "id": "P5",
+    "file": "scanned.pdf",
+    "label": "扫描件 PDF（仅图片、无文本层）",
+    "parsedCount": null,
+    "actualTypes": null,
+    "scores": null,
+    "uploadStatus": 200,
+    "jobStatus": "failed",
+    "elapsedSec": 1.6,
+    "result": "FAIL",
+    "failure": "扫描件上传返回 200 并入队，后台才失败 SCANNED_PDF_UNSUPPORTED，未在上传时即时拒绝"
+  },
+  {
+    "id": "P6",
+    "file": "clean.pdf",
+    "label": "文字型 PDF（由标准 docx 导出）",
+    "parsedCount": 6,
+    "actualTypes": [
+      "single",
+      "single",
+      "multiple",
+      "judge",
+      "fill",
+      "analysis"
+    ],
+    "scores": [
+      10,
+      10,
+      10,
+      5,
+      10,
+      15
+    ],
+    "uploadStatus": 200,
+    "jobStatus": "succeeded",
+    "elapsedSec": 0.8,
+    "result": "PASS",
+    "failure": "切题与题型符合预期"
+  },
+  {
+    "id": "P7",
+    "file": "clean.doc",
+    "label": "旧版 .doc（应即时拒绝）",
+    "parsedCount": null,
+    "actualTypes": null,
+    "scores": null,
+    "uploadStatus": 422,
+    "jobStatus": null,
+    "elapsedSec": null,
+    "result": "PASS",
+    "failure": "上传即时 422，明确提示仅支持 docx/文字型 PDF"
+  }
+]

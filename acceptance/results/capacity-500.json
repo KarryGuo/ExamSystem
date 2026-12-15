@@ -1,0 +1,45 @@
+{
+  "targetUsers": 500,
+  "admitted": 500,
+  "started": 500,
+  "saved": 500,
+  "submitted": 150,
+  "submitErrors": 0,
+  "activeSessions": 500,
+  "submissionsRows": 150,
+  "distinctSubmittedAttempts": 150,
+  "latency": {
+    "admit": {
+      "n": 500,
+      "p50": 42,
+      "p95": 68,
+      "max": 85,
+      "avg": 44
+    },
+    "start": {
+      "n": 500,
+      "p50": 53,
+      "p95": 68,
+      "max": 78,
+      "avg": 54
+    },
+    "save": {
+      "n": 500,
+      "p50": 41,
+      "p95": 52,
+      "max": 61,
+      "avg": 40
+    },
+    "submit": {
+      "n": 150,
+      "p50": 101,
+      "p95": 130,
+      "max": 133,
+      "avg": 101
+    }
+  },
+  "criteria": {
+    "saveP95Under300": true,
+    "submitP95Under800": true
+  }
+}

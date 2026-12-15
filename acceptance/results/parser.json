@@ -1,0 +1,249 @@
+[
+  {
+    "id": "P1",
+    "file": "clean.docx",
+    "label": "标准 docx（规范编号/分值/答案）",
+    "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "expected": {
+      "count": 6,
+      "types": [
+        "single",
+        "single",
+        "multiple",
+        "judge",
+        "fill",
+        "analysis"
+      ],
+      "scores": [
+        10,
+        10,
+        10,
+        5,
+        10,
+        15
+      ]
+    },
+    "uploadStatus": 200,
+    "jobStatus": "succeeded",
+    "elapsedSec": 0.4,
+    "parsedCount": 6,
+    "actualTypes": [
+      "single",
+      "single",
+      "multiple",
+      "judge",
+      "fill",
+      "analysis"
+    ],
+    "scores": [
+      10,
+      10,
+      10,
+      5,
+      10,
+      15
+    ],
+    "stems": [
+      "顺序表中第 i 个元素（i 从 1 开始）的存储地址为：",
+      "栈的操作特点是：",
+      "下列属于线性结构的有：",
+      "队列允许在队尾插入、在队头删除。",
+      "二叉树中度为 0 的结点称为____；深度为 4 的满二叉树共有____个结点。",
+      "简述快速排序的基本思想，并说明其平均时间复杂度。"
+    ],
+    "result": "PASS",
+    "failureExamples": [],
+    "detail": "切题与题型符合预期"
+  },
+  {
+    "id": "P2",
+    "file": "manual.docx",
+    "label": "手工编号（1、/（2）/②/④，部分分值缺失）",
+    "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "expected": {
+      "count": 4,
+      "types": [
+        "single",
+        "single",
+        "fill",
+        "judge"
+      ]
+    },
+    "uploadStatus": 200,
+    "jobStatus": "succeeded",
+    "elapsedSec": 0.8,
+    "parsedCount": 1,
+    "actualTypes": [
+      "single"
+    ],
+    "scores": [
+      5
+    ],
+    "stems": [
+      "线性表采用链式存储时，结点之间的逻辑关系通过表示。"
+    ],
+    "result": "FAIL",
+    "failureExamples": [
+      "期望 4 题，实际 1 题",
+      "题型序列 [\"single\"]，期望 [\"single\",\"single\",\"fill\",\"judge\"]",
+      "手工编号切题结果：1:single"
+    ],
+    "detail": "期望 4 题，实际 1 题；题型序列 [\"single\"]，期望 [\"single\",\"single\",\"fill\",\"judge\"]；手工编号切题结果：1:single"
+  },
+  {
+    "id": "P3",
+    "file": "formula-image.docx",
+    "label": "公式图片（2 道单选，题干含嵌入图片）",
+    "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "expected": {
+      "count": 2,
+      "types": [
+        "single",
+        "single"
+      ]
+    },
+    "uploadStatus": 200,
+    "jobStatus": "succeeded",
+    "elapsedSec": 0.8,
+    "parsedCount": 2,
+    "actualTypes": [
+      "single",
+      "single"
+    ],
+    "scores": [
+      10,
+      10
+    ],
+    "stems": [
+      "设矩阵 A 如下，则 A 的行列式值为：",
+      "计算定积分："
+    ],
+    "result": "PASS",
+    "failureExamples": [
+      "题干中的公式图片未进入文本，解析结果无“图片缺失”告警"
+    ],
+    "detail": "题干中的公式图片未进入文本，解析结果无“图片缺失”告警"
+  },
+  {
+    "id": "P4",
+    "file": "missing.docx",
+    "label": "分值缺失（全卷无分值标记）",
+    "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "expected": {
+      "count": 4,
+      "types": [
+        "single",
+        "single",
+        "judge",
+        "analysis"
+      ]
+    },
+    "uploadStatus": 200,
+    "jobStatus": "succeeded",
+    "elapsedSec": 0.8,
+    "parsedCount": 4,
+    "actualTypes": [
+      "single",
+      "single",
+      "judge",
+      "analysis"
+    ],
+    "scores": [
+      5,
+      5,
+      5,
+      5
+    ],
+    "stems": [
+      "下列排序算法中平均时间复杂度为 O(n log n) 的是：",
+      "下列属于队列特点的是：",
+      "二叉树每个结点最多有两个子结点。",
+      "简述哈希表冲突的两种常用解决方法。"
+    ],
+    "result": "PASS",
+    "failureExamples": [
+      "无分值文本时自动赋值：[5,5,5,5]（4 题被赋默认分）"
+    ],
+    "detail": "无分值文本时自动赋值：[5,5,5,5]（4 题被赋默认分）"
+  },
+  {
+    "id": "P5",
+    "file": "scanned.pdf",
+    "label": "扫描件 PDF（仅图片、无文本层）",
+    "mime": "application/pdf",
+    "expected": {
+      "reject": true
+    },
+    "uploadStatus": 200,
+    "jobStatus": "failed",
+    "errorCode": "SCANNED_PDF_UNSUPPORTED",
+    "result": "PASS",
+    "elapsedSec": 1.6,
+    "detail": "解析任务失败：SCANNED_PDF_UNSUPPORTED"
+  },
+  {
+    "id": "P6",
+    "file": "clean.pdf",
+    "label": "文字型 PDF（由标准 docx 导出）",
+    "mime": "application/pdf",
+    "expected": {
+      "count": 6,
+      "types": [
+        "single",
+        "single",
+        "multiple",
+        "judge",
+        "fill",
+        "analysis"
+      ]
+    },
+    "uploadStatus": 200,
+    "jobStatus": "succeeded",
+    "elapsedSec": 0.8,
+    "parsedCount": 6,
+    "actualTypes": [
+      "single",
+      "single",
+      "multiple",
+      "judge",
+      "fill",
+      "analysis"
+    ],
+    "scores": [
+      10,
+      10,
+      10,
+      5,
+      10,
+      15
+    ],
+    "stems": [
+      "顺序表中第 i 个元素（i 从 1 开始）的存储地址为：",
+      "栈的操作特点是：",
+      "下列属于线性结构的有：",
+      "队列允许在队尾插入、在队头删除。",
+      "二叉树中度为 0 的结点称为____；深度为 4 的满二叉树共有____个结点。",
+      "简述快速排序的基本思想，并说明其平均时间复杂度。"
+    ],
+    "result": "PASS",
+    "failureExamples": [],
+    "detail": "切题与题型符合预期"
+  },
+  {
+    "id": "P7",
+    "file": "clean.doc",
+    "label": "旧版 .doc（应即时拒绝）",
+    "mime": "application/msword",
+    "expected": {
+      "rejectImmediate": true
+    },
+    "uploadStatus": 422,
+    "error": {
+      "code": "VALIDATION_FAILED",
+      "message": "仅支持 docx 与文字型 PDF；扫描件、图片与 doc 格式暂不支持",
+      "requestId": "req-dq"
+    },
+    "result": "PASS",
+    "detail": "上传被拒 422：仅支持 docx 与文字型 PDF；扫描件、图片与 doc 格式暂不支持"
+  }
+]
