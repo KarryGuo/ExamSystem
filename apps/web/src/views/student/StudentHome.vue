@@ -40,6 +40,7 @@ onMounted(load);
     <header class="stu-top">
       <div class="wordmark"><b>考试系统</b><span>STUDENT</span></div>
       <div class="spacer" />
+      <RouterLink to="/query" class="btn btn--ghost btn--sm">成绩查询</RouterLink>
       <RouterLink to="/" class="btn btn--ghost btn--sm">返回首页</RouterLink>
     </header>
 

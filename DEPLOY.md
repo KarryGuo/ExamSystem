@@ -416,7 +416,7 @@ pnpm db:migrate
 ## 10. 验证清单（上线前）
 
 ```bash
-pnpm test          # shared 27 项 + API 47 项
+pnpm test          # shared 27 项 + API 54 项
 pnpm build         # shared / api / web 全量构建
 pnpm e2e:setup && pnpm test:e2e   # 需先启动 API、Worker、Web
 ```

@@ -10,6 +10,7 @@ export const TABLES = [
   'idempotency_keys',
   'jobs',
   'notifications',
+  'public_score_queries',
   'deletion_jobs',
   'audit_logs',
   'system_configs',
@@ -317,7 +318,7 @@ export async function api(
   app: FastifyInstance,
   method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   url: string,
-  opts: { session?: Session; payload?: any; headers?: Record<string, string> } = {},
+  opts: { session?: Session; payload?: any; headers?: Record<string, string>; remoteAddress?: string } = {},
 ) {
   const headers: Record<string, string> = { ...(opts.headers ?? {}) };
   if (opts.session && method !== 'GET') headers['x-csrf-token'] = opts.session.csrf;
@@ -328,6 +329,7 @@ export async function api(
     cookies: opts.session?.cookies,
   };
   if (opts.payload !== undefined) req.payload = opts.payload;
+  if (opts.remoteAddress) req.remoteAddress = opts.remoteAddress;
   const res = await app.inject(req);
   let json: any = null;
   try {

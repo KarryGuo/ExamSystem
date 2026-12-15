@@ -15,6 +15,7 @@ import { insert, uuidv7 } from '../db.js';
 import { auditInTx } from '../audit.js';
 import { tx } from '../db.js';
 import { rateLimit } from '../ratelimit.js';
+import { queryScore } from '../services/scoreQuery.js';
 
 const admissionSchema = z.object({
   name: z.string().min(1).max(50),
@@ -30,6 +31,12 @@ const admissionSchema = z.object({
 const loginSchema = z.object({
   loginName: z.string().min(1).max(60),
   password: z.string().min(1).max(200),
+});
+
+const scoreQuerySchema = z.object({
+  name: z.string().trim().min(1).max(50),
+  ticketNo: z.string().trim().min(1).max(30),
+  accessCode: z.string().trim().min(4).max(10),
 });
 
 export async function publicRoutes(app: FastifyInstance) {
@@ -132,6 +139,29 @@ export async function publicRoutes(app: FastifyInstance) {
       },
       resultVisibility: await normalizeVisibility(exam.result_visibility as ResultVisibility),
     });
+  });
+
+  /** 公开成绩查询：姓名 + 准考证号 + 场次口令，无需登录（H5 / 微信内） */
+  app.post('/api/v1/public/score-query', async (req, reply) => {
+    const body = scoreQuerySchema.parse(req.body);
+    // 先做进程/Redis 级粗限流，防止单 IP 高频刷接口；精细锁定由查询审计表完成
+    const limit = await rateLimit(`score-query:${req.ip}`, 30, 60);
+    if (!limit.allowed) {
+      return reply.code(429).send({
+        error: {
+          code: 'RATE_LIMITED',
+          message: '请求过于频繁，请稍后重试',
+          requestId: req.id,
+          details: { retryAfterSeconds: limit.retryAfterSec },
+        },
+      });
+    }
+    const data = await queryScore({
+      ...body,
+      ip: req.ip,
+      userAgent: req.headers['user-agent'] ?? null,
+    });
+    return ok(reply, data);
   });
 
   /** 学生准入（S1） */

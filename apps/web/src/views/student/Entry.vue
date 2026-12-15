@@ -206,6 +206,7 @@ async function submit() {
       <div class="wordmark"><b>考试系统</b><span>STUDENT</span></div>
       <span class="exam-name"><b>{{ exam?.title ?? '考试入口' }}</b></span>
       <div class="spacer" />
+      <RouterLink to="/query" class="btn btn--ghost btn--sm">成绩查询</RouterLink>
       <RouterLink to="/student" class="btn btn--ghost btn--sm">更换场次</RouterLink>
     </header>
 

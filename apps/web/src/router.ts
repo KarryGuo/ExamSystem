@@ -6,6 +6,7 @@ export const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
   routes: [
     { path: '/', name: 'landing', component: () => import('./views/Landing.vue') },
+    { path: '/query', name: 'score-query', component: () => import('./views/ScoreQuery.vue') },
     { path: '/staff/login', name: 'staff-login', component: () => import('./views/StaffLogin.vue') },
     { path: '/staff/change-password', name: 'staff-change-password', component: () => import('./views/StaffChangePassword.vue') },
     { path: '/student', name: 'student-home', component: () => import('./views/student/StudentHome.vue') },

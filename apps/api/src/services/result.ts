@@ -168,28 +168,15 @@ export async function publishResults(opts: {
   });
 }
 
-/** 学生成绩（R-37）：按可见范围裁剪字段，关闭的字段完全不出现 */
-export async function studentResult(examId: string, studentId: string) {
-  const exam = await getExam(examId);
-  const attempt = await one<Row>(
-    `SELECT * FROM attempts WHERE exam_id = $1 AND student_id = $2 AND status IN ('submitted','auto_submitted','forced_submitted')`,
-    [examId, studentId],
-  );
-  if (!attempt) throw errors.notFound('尚无已交卷的答卷');
-  const result = await one<Row>(
-    'SELECT * FROM exam_results WHERE attempt_id = $1 AND superseded_by IS NULL ORDER BY version DESC LIMIT 1',
-    [attempt.id],
-  );
-  if (!result) throw errors.conflict('RESULT_NOT_PUBLISHED', '成绩尚未发布');
-  if (result.purged_at) throw errors.conflict('RESULT_PURGED', '成绩已过保留期并清理，请使用学校留存的导出文件');
-
+/** 按场次可见范围构建成绩载荷；关闭的字段完全不出现（供学生成绩页与公开查询共用） */
+export async function buildResultPayload(exam: ExamRow, attempt: Row, result: Row): Promise<Record<string, unknown>> {
   const version = await one<{ full_score: number }>('SELECT full_score FROM paper_versions WHERE id = $1', [
     exam.paper_version_id,
   ]);
   const fullScore = Number(version?.full_score ?? 0);
   const visibility = await normalizeVisibility(exam.result_visibility);
   const base: Record<string, unknown> = {
-    examId,
+    examId: exam.id,
     title: exam.title,
     subject: exam.subject,
     status: 'published',
@@ -228,7 +215,6 @@ export async function studentResult(examId: string, studentId: string) {
         WHERE a.id = $1 ORDER BY q.no`,
       [attempt.id],
     );
-    const answerMap = new Map(rows.map((r) => [r.no, r]));
     if (visibility.showCorrectAnswers) {
       base.correctAnswers = rows.map((r) => ({ questionId: r.question_id, no: r.no, answer: r.answer }));
     }
@@ -240,8 +226,26 @@ export async function studentResult(examId: string, studentId: string) {
         rubrics: r.rubrics ?? [],
       }));
     }
-    void answerMap;
   }
+  return base;
+}
+
+/** 学生成绩（R-37）：按可见范围裁剪字段，关闭的字段完全不出现 */
+export async function studentResult(examId: string, studentId: string) {
+  const exam = await getExam(examId);
+  const attempt = await one<Row>(
+    `SELECT * FROM attempts WHERE exam_id = $1 AND student_id = $2 AND status IN ('submitted','auto_submitted','forced_submitted')`,
+    [examId, studentId],
+  );
+  if (!attempt) throw errors.notFound('尚无已交卷的答卷');
+  const result = await one<Row>(
+    'SELECT * FROM exam_results WHERE attempt_id = $1 AND superseded_by IS NULL ORDER BY version DESC LIMIT 1',
+    [attempt.id],
+  );
+  if (!result) throw errors.conflict('RESULT_NOT_PUBLISHED', '成绩尚未发布');
+  if (result.purged_at) throw errors.conflict('RESULT_PURGED', '成绩已过保留期并清理，请使用学校留存的导出文件');
+
+  const base = await buildResultPayload(exam, attempt, result);
 
   const objections = await q<Row>('SELECT * FROM objections WHERE attempt_id = $1 ORDER BY created_at DESC', [attempt.id]);
   const windowOpen = isWithinObjectionWindow(new Date(result.published_at));
