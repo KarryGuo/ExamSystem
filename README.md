@@ -131,6 +131,7 @@ docker compose --profile seed run --rm seed   # 可选：写入演示数据（�
 - 轻量编排：[docker-compose.lite.yml](./docker-compose.lite.yml)，仅 PostgreSQL、Redis、API、Worker、Nginx，无 MinIO；试卷与导出文件使用 Docker 命名卷本地存储。
 - 一键脚本：`deploy/windows/start.bat` 自动生成随机密码与密钥、启动服务、等待健康检查并打开浏览器；另提供 `stop.bat`、`backup.bat`、`open-firewall.bat`。
 - 安装 Docker Desktop/WSL2、查本机局域网 IP、学生访问地址、开机自启、AP 隔离、备份恢复与考试日检查清单见 [Windows 单机部署与考试日检查清单](./docs/Windows单机部署与考试日检查清单.md)。
+- 成绩查询页：`http://<本机IP>/query`，学生在手机浏览器或微信内无需登录，凭姓名、准考证号、6 位考试口令查询已发布成绩；连续 5 次失败锁定 15 分钟，结果按教师可见范围展示（默认仅总分/满分/及格线/是否及格）。
 - 60 人并发验证：`node scripts/loadtest-60.mjs --base http://<本机IP> --count 60`。
 
 > 当前开发环境没有 Docker 与 Windows，轻量 Compose 与批处理脚本未在真实 Windows + Docker Desktop 上启动验证；正式考试前必须在目标电脑完整演练首次部署、备份恢复与 60 人并发验证。
