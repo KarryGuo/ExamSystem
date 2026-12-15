@@ -1,0 +1,150 @@
+# 在线考试系统 · Windows 单机轻量部署（≤60 人并发）
+#
+# 特点：
+#   - 仅 PostgreSQL、Redis、API、Worker、Web/Nginx，无 MinIO 等额外组件
+#   - 试卷与导出文件使用本地存储 + Docker 命名卷，避免 Windows 路径挂载问题
+#   - 默认 AI_PROVIDER=mock，不产生任何云服务费用
+#
+# 使用：由 deploy/windows/start.bat 自动生成 .env 并启动；手动启动见 docs/Windows单机部署与考试日检查清单.md
+# 注意：本文件在无 Docker 的开发环境中仅做过 YAML 解析校验，未在真实 Windows + Docker Desktop 上启动验证。
+
+name: exam-system-lite
+
+x-api-env: &api-env
+  NODE_ENV: production
+  PORT: "3000"
+  HOST: 0.0.0.0
+  # 由 start.bat 写入本机局域网地址；直接影响本地存储下载链接与 Cookie 判定
+  PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost}
+  TRUST_PROXY: "true"
+  # 校内以 HTTP 访问，需关闭 Cookie Secure，否则浏览器不会保存登录 Cookie
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  AUTO_MIGRATE: "false"
+  DEADLINE_SCAN: "true"
+  DATABASE_URL: postgres://exam:${POSTGRES_PASSWORD:?缺少 POSTGRES_PASSWORD，请运行 deploy/windows/start.bat 生成 .env}@db:5432/exam
+  REDIS_URL: redis://redis:6379
+  SESSION_SECRET: ${SESSION_SECRET:?缺少 SESSION_SECRET，请运行 deploy/windows/start.bat 生成 .env}
+  CSRF_SECRET: ${CSRF_SECRET:-}
+  APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?缺少 APP_ENCRYPTION_KEY，请运行 deploy/windows/start.bat 生成 .env}
+  # 本地存储：命名卷挂载到 /data/storage
+  STORAGE_DRIVER: local
+  STORAGE_LOCAL_DIR: /data/storage
+  EXPORT_DIR: /data/storage/exports
+  # 零云成本：默认 mock，不发起任何外部 AI 请求
+  AI_PROVIDER: ${AI_PROVIDER:-mock}
+  AI_MODEL: ${AI_MODEL:-exam-grader-mock}
+  AI_MODEL_VERSION: ${AI_MODEL_VERSION:-mock-2026-12}
+  AI_DATA_POLICY_VERSION: ai-notice-v0.6
+  EXAM_TIMEZONE: Asia/Shanghai
+  CHROMIUM_PATH: /usr/bin/chromium
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: exam
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?缺少 POSTGRES_PASSWORD}
+      POSTGRES_DB: exam
+      TZ: Asia/Shanghai
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U exam -d exam"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.api
+    image: exam-api:lite
+    command: ["node", "dist/scripts/migrate.js"]
+    environment: *api-env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  seed:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.api
+    image: exam-api:lite
+    command: ["node", "dist/seed.js"]
+    environment:
+      <<: *api-env
+      SEED_DEMO: "true"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    profiles: ["seed"]
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.api
+    image: exam-api:lite
+    environment: *api-env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - storage:/data/storage
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.api
+    image: exam-api:lite
+    command: ["node", "dist/worker.js"]
+    environment: *api-env
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - storage:/data/storage
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+    image: exam-web:lite
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "80:80"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  storage:

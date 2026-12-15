@@ -26,8 +26,10 @@ apps/
     tests/{unit,integration}
   web/                 Vue 3 SPA（学生端 / 教师端 / 管理端）
 packages/shared/       判分、时间窗、AI 载荷与输出校验等纯函数（前后端共用）
-deploy/                Dockerfile、Nginx 配置
-docker-compose.yml
+deploy/                Dockerfile、Nginx 配置、Windows 一键部署脚本
+scripts/               60 人并发验证等运维脚本
+docker-compose.yml     标准单校部署（含 MinIO）
+docker-compose.lite.yml Windows 单机轻量部署（无 MinIO，本地命名卷）
 ```
 
 ---
@@ -121,6 +123,17 @@ docker compose --profile seed run --rm seed   # 可选：写入演示数据（�
 教师端默认入口 `http://localhost:5173/teacher/exams`，管理端 `/admin`。
 
 完整的克隆、本机 / 服务器启动、迁移、环境变量、Compose 注意事项与数据备份恢复见 [DEPLOY.md](./DEPLOY.md)。
+
+### 2.4 Windows 单机部署（≤60 人，局域网）
+
+适用于校内一台 Windows 电脑、零云成本的场景：
+
+- 轻量编排：[docker-compose.lite.yml](./docker-compose.lite.yml)，仅 PostgreSQL、Redis、API、Worker、Nginx，无 MinIO；试卷与导出文件使用 Docker 命名卷本地存储。
+- 一键脚本：`deploy/windows/start.bat` 自动生成随机密码与密钥、启动服务、等待健康检查并打开浏览器；另提供 `stop.bat`、`backup.bat`、`open-firewall.bat`。
+- 安装 Docker Desktop/WSL2、查本机局域网 IP、学生访问地址、开机自启、AP 隔离、备份恢复与考试日检查清单见 [Windows 单机部署与考试日检查清单](./docs/Windows单机部署与考试日检查清单.md)。
+- 60 人并发验证：`node scripts/loadtest-60.mjs --base http://<本机IP> --count 60`。
+
+> 当前开发环境没有 Docker 与 Windows，轻量 Compose 与批处理脚本未在真实 Windows + Docker Desktop 上启动验证；正式考试前必须在目标电脑完整演练首次部署、备份恢复与 60 人并发验证。
 
 ---
 
@@ -228,7 +241,7 @@ pnpm test:e2e      # Playwright 跑三条主流程，截图与结果写入 /tmp/
 
 ### 5.2 尚未实现 / 未验证
 
-- Docker Compose、MinIO（S3 驱动）与 Nginx 未在本沙箱验证（无 Docker 环境）；本地开发与测试使用本地存储驱动。
+- Docker Compose（含 Windows 单机轻量编排）、MinIO（S3 驱动）与 Nginx 未在本沙箱验证（无 Docker / Windows 环境）；本地开发与测试使用本地存储驱动。
 - 真实大模型未联调：`openai-compatible` 适配器已实现，默认 mock；真实 key 下的限流、重试与费用统计未验证。
 - 前端未接入 `vue-tsc`，构建仅做 Vite 编译；E2E 覆盖三条主流程，但未做多浏览器与真实移动设备矩阵。
 - 题库未做跨试卷沉淀与组卷策略：当前以「试卷 → 不可变版本」为边界，同一道题不跨试卷复用。

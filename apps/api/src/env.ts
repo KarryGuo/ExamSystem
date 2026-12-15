@@ -16,6 +16,13 @@ function bool(key: string, fallback = false): boolean {
   return v === '1' || v.toLowerCase() === 'true' || v.toLowerCase() === 'yes';
 }
 
+/** 未配置时返回 undefined，用于区分“未设置”与“显式 false” */
+function optionalBool(key: string): boolean | undefined {
+  const v = process.env[key];
+  if (v === undefined || v === '') return undefined;
+  return v === '1' || v.toLowerCase() === 'true' || v.toLowerCase() === 'yes';
+}
+
 const nodeEnv = str('NODE_ENV', 'development');
 const requestedAiProvider = str('AI_PROVIDER', 'mock');
 const deepseekKey = str('DEEPSEEK_API_KEY', '');
@@ -48,6 +55,10 @@ export const env = {
   databaseUrl: str('DATABASE_URL', 'postgres://exam:exam@localhost:5432/exam'),
   redisUrl: str('REDIS_URL', ''),
   sessionSecret: str('SESSION_SECRET', 'dev-session-secret-change-me'),
+  /** CSRF Cookie 签名密钥；未单独配置时复用 SESSION_SECRET */
+  csrfSecret: str('CSRF_SECRET', str('SESSION_SECRET', 'dev-session-secret-change-me')),
+  /** 显式覆盖 Cookie Secure 标记；局域网 HTTP 部署需设为 false */
+  cookieSecure: optionalBool('COOKIE_SECURE'),
   appEncryptionKey: str('APP_ENCRYPTION_KEY', 'dev-app-encryption-key-32-bytes!!'),
   publicBaseUrl: str('PUBLIC_BASE_URL', 'http://localhost:3000'),
   trustProxy: bool('TRUST_PROXY', false),

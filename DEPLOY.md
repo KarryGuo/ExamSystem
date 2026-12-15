@@ -310,6 +310,8 @@ docker compose --profile seed run --rm seed
 | `DATABASE_URL` | 是 | PostgreSQL 连接串 |
 | `REDIS_URL` | 否 | 限流 / 缓存；缺失时退化进程内实现 |
 | `SESSION_SECRET` | 是 | 会话签名密钥，≥ 32 字符，生产必须替换 |
+| `CSRF_SECRET` | 否 | CSRF Cookie 签名密钥；留空时复用 `SESSION_SECRET` |
+| `COOKIE_SECURE` | 否 | 显式覆盖 Cookie Secure；局域网 HTTP 部署设为 `false`，HTTPS 留空 |
 | `APP_ENCRYPTION_KEY` | 是 | 敏感字段加密密钥，上线后保持稳定 |
 | `AUTO_MIGRATE` | 否 | 启动时自动迁移；生产建议 `false` |
 | `DEADLINE_SCAN` | 否 | 是否启用超时收卷扫描，生产 `true` |

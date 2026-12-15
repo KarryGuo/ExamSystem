@@ -1,4 +1,4 @@
-import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
+import { randomBytes, createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { q, one, insert, update, uuidv7, Db } from './db.js';
 import { env } from './env.js';
@@ -34,7 +34,8 @@ export function safeEqual(a: string, b: string): boolean {
 }
 
 export function setSessionCookies(reply: FastifyReply, token: string) {
-  const secure = env.publicBaseUrl.startsWith('https') || env.nodeEnv === 'production';
+  // 局域网 HTTP 部署可显式设置 COOKIE_SECURE=false；否则生产默认要求 Secure
+  const secure = env.cookieSecure ?? (env.publicBaseUrl.startsWith('https') || env.nodeEnv === 'production');
   const maxAge = STAFF_SESSION_HOURS * 3600;
   reply.setCookie(SESSION_COOKIE, token, {
     path: '/',
@@ -43,7 +44,8 @@ export function setSessionCookies(reply: FastifyReply, token: string) {
     secure,
     maxAge,
   });
-  const csrf = randomBytes(18).toString('base64url');
+  // CSRF 采用双提交 Cookie：令牌由会话令牌与 CSRF_SECRET 派生，绑定当前会话
+  const csrf = createHmac('sha256', env.csrfSecret).update(token).digest('base64url');
   reply.setCookie(CSRF_COOKIE, csrf, {
     path: '/',
     httpOnly: false,

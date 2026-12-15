@@ -1,0 +1,4 @@
+# Windows 批处理 / PowerShell 使用 CRLF，避免 cmd.exe 解析异常
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
