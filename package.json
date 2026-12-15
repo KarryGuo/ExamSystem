@@ -11,6 +11,8 @@
     "test": "pnpm --filter @exam/shared build && pnpm --filter @exam/shared test && pnpm --filter @exam/api test",
     "test:unit": "pnpm --filter @exam/shared test && pnpm --filter @exam/api test:unit",
     "test:integration": "pnpm --filter @exam/api test:integration",
+    "e2e:setup": "pnpm --filter @exam/api e2e:setup",
+    "test:e2e": "pnpm --filter @exam/api test:e2e",
     "db:migrate": "pnpm --filter @exam/api db:migrate",
     "db:seed": "pnpm --filter @exam/api db:seed",
     "api": "pnpm --filter @exam/api dev",

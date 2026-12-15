@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { errorMessage, formatTime, request } from '../../lib/api';
 import { useStudentStore } from '../../stores/student';
+import StudentNotifyLink from '../../components/StudentNotifyLink.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -63,6 +64,7 @@ async function begin() {
       <div class="wordmark"><b>考试系统</b><span>STUDENT</span></div>
       <span class="exam-name"><b>{{ store.exam?.title }}</b></span>
       <div class="spacer" />
+      <StudentNotifyLink />
       <div class="cand"><span class="n">{{ store.candidate?.name }}</span><span class="t">{{ store.candidate?.ticketNo }}</span></div>
     </header>
 

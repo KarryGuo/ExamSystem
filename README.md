@@ -1,6 +1,6 @@
 # 在线考试系统（首版 · 单校部署）
 
-按《在线考试系统-需求说明-v0.6》《技术架构说明-v1.3》与 `prototype/` 原型实现的可运行首版。
+按《在线考试系统-需求说明-v0.7》《技术架构说明-v1.4》与 `prototype/` 原型实现的可运行首版。
 覆盖学生端、教师端、管理端三条主链路，规则实现包括：开考即快照、服务端时间权威、超时强制交卷、待复核差异阻塞发布、迟到不补时、AI 调用剥离身份信息。
 
 ---
@@ -120,6 +120,8 @@ docker compose --profile seed run --rm seed   # 可选：写入演示数据（�
 
 教师端默认入口 `http://localhost:5173/teacher/exams`，管理端 `/admin`。
 
+完整的克隆、本机 / 服务器启动、迁移、环境变量、Compose 注意事项与数据备份恢复见 [DEPLOY.md](./DEPLOY.md)。
+
 ---
 
 ## 3. 测试
@@ -129,7 +131,7 @@ pnpm test          # 先构建 shared，再跑 shared 单测 + API 单测/集成
 ```
 
 - 测试使用 `embedded-postgres` 独立实例（端口 55433、临时数据目录），不依赖 Docker。
-- 覆盖：shared 25 项（判分、时间窗、AI 载荷/注入、合并）+ API 31 项（25 项集成 + 6 项解析），含迟到限制开关、`late_absent`、独立补考场次、准入/单设备/自动保存/提交窗口/幂等交卷/差异阻塞/成绩可见性/异议/抽查/审计/导出/IDOR。
+- 覆盖：shared 27 项（判分、时间窗、AI 载荷/注入、合并）+ API 47 项（29 项集成 + 9 项 AI 适配器 + 9 项解析），含迟到限制开关、`late_absent`、独立补考场次、准入/单设备/自动保存/提交窗口/幂等交卷/差异阻塞/成绩可见性/异议/抽查/审计/导出/IDOR，以及首次登录强制改密、站内通知、管理员发布前改分。
 - PDF 集成测试需要本机 Chromium（自动探测 `/usr/bin/chromium`、`/opt/google/chrome/chrome` 等，或设置 `CHROMIUM_PATH`），找不到时会跳过 PDF 断言。
 
 前端构建：
@@ -137,6 +139,21 @@ pnpm test          # 先构建 shared，再跑 shared 单测 + API 单测/集成
 ```bash
 pnpm --filter @exam/web build
 ```
+
+### 3.1 浏览器 E2E（Playwright）
+
+E2E 通过 `playwright-core` 驱动本机 Chrome，覆盖三条主流程：学生准入 → 答题 → 交卷 → 成绩；教师发布 → 阅卷 → 发布成绩；管理员账号、审计与发布后改分（含改分通知）。
+
+前置：API（3000）、Worker、Web（5173）已启动，且 AI 使用 mock（不发起真实模型请求）。
+
+```bash
+pnpm e2e:setup     # 创建独立班级、1 名虚构考生与 2 题试卷（不发布考试）
+pnpm test:e2e      # Playwright 跑三条主流程，截图与结果写入 /tmp/exam-e2e
+```
+
+- 默认访问 `http://127.0.0.1:5173`，可用 `E2E_BASE_URL` 覆盖；Chrome 路径可通过 `CHROMIUM_PATH` 指定。
+- `e2e:setup` 只准备夹具，考试发布、答题、阅卷与改分全部通过浏览器界面完成。
+- 每次执行 `e2e:setup` 会新建一套独立夹具，不影响已有演示数据。
 
 ---
 
@@ -157,6 +174,7 @@ pnpm --filter @exam/web build
   - 开启：超时拒绝进入，返回 `LATE_ENTRY_CLOSED`，考生记入 `late_absent` 迟到名单，可安排补考；
   - 关闭：允许迟到入场，但不补时，deadline 仍取场次结束时间，统一收卷。
 - 成绩页按可见范围裁剪：逐题得分 / 正确答案 / 解析与采分点开关关闭时，字段不会出现在接口响应中。
+- 站内通知中心：考前提醒、成绩发布与更正通知；支持未读计数、单条已读与一键全部已读；仅站内信，不接短信/邮件。
 - 成绩异议：按题提交、每题限一次、教师处理后展示结论。
 
 ### 4.2 教师端
@@ -171,12 +189,14 @@ pnpm --filter @exam/web build
 - 监考操作：延时、强制收卷、重置登录会话、作废答卷；告警确认；口令查看/重置（均写审计）。
 - 阅卷：按题队列、采分点勾选、AI 建议分（可配置适配器，默认 mock，失败/注入/非法输出自动转人工）、教师确认、差异复核（维持/调整）。
 - 成绩：发布前阻塞检查（待确认、待复核差异、未评分）、整场发布、可见范围调整、分数段/逐题/班级对比分析、XLSX 与 PDF 导出、异议处理。
+- 账号安全：新建教职工账号默认标记 `must_change_password`，首次登录只能进入改密页；管理员重置密码后同样强制改密，改密完成前业务接口返回 `PASSWORD_CHANGE_REQUIRED`。
 
 ### 4.3 管理端
 
 - 全局看板：考试数、参考人次、缺考率、平均分趋势、行为记录构成、告警、AI 差异率、复核完成度、抽查与容量。
 - 组织与班级：年级、班级、学生名单查看、教师班级授权与撤销。
-- 账号与角色：教职工创建、密码重置、启用/停用（停用即撤销会话）；学生账号查看。
+- 账号与角色：教职工创建、密码重置、启用/停用（停用即撤销会话）；学生账号查看。新建账号与重置密码后强制首次改密。
+- 成绩改分：选择场次查看答卷与成绩；发布前可直接修改最终分，发布后改分生成新成绩版本（v2、v3…）、通知学生并写入审计，所有改分必须填写原因。
 - 审计日志：多条件筛选、前后值展开、哈希链字段（`hashPrev/hashSelf`）；追加写由数据库触发器保证。
 - 抽查复核：按比例随机抽样（全部已确认 / 仅差异样本）、样本复核与调整；查看答卷正文需填写原因并二次确认。
 - 系统与保留：系统配置 JSON 编辑、口令策略与 AI 参数展示、保留策略（答卷/成绩/行为/审计）、到期数量预览、执行清理（原因 + 二次确认）、清理记录。
@@ -190,7 +210,8 @@ pnpm --filter @exam/web build
 - 超时收卷：API 与 Worker 双通道扫描，幂等。
 - 差异阻塞：任一答卷存在待复核差异或未确认评分时，发布接口返回 `DIFF_REVIEW_PENDING` 与阻塞明细。
 - AI 身份剥离：载荷字段白名单 + 运行期身份字段自检 + 提示注入检测；调用记录保留提示词哈希、模型版本、耗时与费用。
-- 审计保留：默认 36 个月（3 年），可在管理端调整；审计表受不可变触发器保护，清理需事务内显式放行。- 成绩调整：新版本 + 旧版本 `superseded_by` + 学生通知 + 审计。
+- 审计保留：默认 36 个月（3 年），可在管理端调整；审计表受不可变触发器保护，清理需事务内显式放行。
+- 成绩调整：发布前直接修改总分；发布后生成新版本（旧版本 `superseded_by`）+ 学生通知 + 审计。
 
 ---
 
@@ -209,10 +230,7 @@ pnpm --filter @exam/web build
 
 - Docker Compose、MinIO（S3 驱动）与 Nginx 未在本沙箱验证（无 Docker 环境）；本地开发与测试使用本地存储驱动。
 - 真实大模型未联调：`openai-compatible` 适配器已实现，默认 mock；真实 key 下的限流、重试与费用统计未验证。
-- 前端未接入 `vue-tsc`，构建仅做 Vite 编译；未编写浏览器 E2E 自动化，仅完成手工冒烟。
-- 首次登录强制改密：后端已有 `must_change_password` 字段，前端改密页未实现。
-- 通知中心未实现：成绩发布/更正会写 `notifications`，但学生端未提供消息列表。
-- 管理员改分仅有 API（`POST /admin/exams/:examId/results/:attemptId/adjust`），管理端未提供操作入口。
+- 前端未接入 `vue-tsc`，构建仅做 Vite 编译；E2E 覆盖三条主流程，但未做多浏览器与真实移动设备矩阵。
 - 题库未做跨试卷沉淀与组卷策略：当前以「试卷 → 不可变版本」为边界，同一道题不跨试卷复用。
 - 扫描件/图片型 PDF 不支持；doc 格式不支持；复杂公式与表格解析为纯文本。
 - 补考场次在生成时直接发布（文档示例为先建草稿再发布）；时间、口令与迟到策略在生成时一次确认。
@@ -231,6 +249,9 @@ pnpm --filter @exam/web build
 | GET | `/api/v1/student/attempts/:id` | 答卷 bundle（题目、答案、窗口、服务端时间） |
 | PATCH | `/api/v1/student/attempts/:id/answers` | 增量保存（revision 合并） |
 | POST | `/api/v1/student/attempts/:id/submit` | 幂等交卷 |
+| GET | `/api/v1/student/notifications` | 站内通知列表与未读数 |
+| POST | `/api/v1/student/notifications/read-all` | 全部标记已读 |
+| POST | `/api/v1/staff/auth/change-password` | 首次登录 / 重置后强制改密 |
 | POST | `/api/v1/teacher/papers` | 上传并解析试卷 |
 | POST | `/api/v1/teacher/papers/:id/enable` | 生成不可变版本 |
 | POST | `/api/v1/teacher/exams` | 发布考试（快照 + 口令） |
@@ -239,6 +260,7 @@ pnpm --filter @exam/web build
 | POST | `/api/v1/teacher/exams/:id/makeups` | 生成独立补考场次 |
 | POST | `/api/v1/teacher/grading/tasks/:id/confirm` | 确认题目分数 |
 | POST | `/api/v1/teacher/exams/:id/results/publish` | 发布成绩（差异阻塞） |
+| POST | `/api/v1/admin/exams/:id/results/:attemptId/adjust` | 管理员改分（发布前改总分 / 发布后生成新版本） |
 | GET | `/api/v1/admin/audit-logs` | 审计日志 |
 | PUT | `/api/v1/admin/retention-policies/:dataType` | 保留策略 |
 

@@ -376,6 +376,7 @@ export async function createStaff(opts: {
           name: opts.name,
           login_name: opts.loginName,
           password_hash: hashPassword(opts.password),
+          must_change_password: true,
           status: 'active',
         },
         client,

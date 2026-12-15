@@ -261,6 +261,17 @@ export async function publishExam(opts: {
         },
         client,
       );
+      await insert(
+        'notifications',
+        {
+          id: uuidv7(),
+          user_id: s.id,
+          type: 'exam_reminder',
+          title: `考试提醒：${opts.title}`,
+          body: `${toIso(startAt)} 开考，时长 ${opts.durationMin} 分钟。请提前登录学生端，使用姓名、准考证号与入场口令进入。`,
+        },
+        client,
+      );
     }
     await client.query('UPDATE paper_versions SET status = $2, locked_at = now() WHERE id = $1', [
       version.id,

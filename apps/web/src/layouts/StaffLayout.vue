@@ -33,6 +33,7 @@ const adminNav = [
   { to: '/admin/org', label: '组织与班级', idx: 'A2', match: '/admin/org' },
   { to: '/admin/accounts', label: '账号与角色', idx: 'A3', match: '/admin/accounts' },
   { to: '/admin/audit', label: '审计日志', idx: 'A4', match: '/admin/audit' },
+  { to: '/admin/results', label: '成绩改分', idx: 'A7', match: '/admin/results' },
   { to: '/admin/sampling', label: '抽查复核', idx: 'A5', match: '/admin/sampling' },
   { to: '/admin/settings', label: '系统与保留', idx: 'A6', match: '/admin/settings' },
 ];

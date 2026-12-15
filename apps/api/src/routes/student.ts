@@ -15,6 +15,7 @@ import {
   submitAttempt,
 } from '../services/attempt.js';
 import { createObjection, studentResult } from '../services/result.js';
+import { listNotifications, markAllNotificationsRead, markNotificationRead } from '../services/notifications.js';
 import { openSse, SSE_CHANNEL } from '../sse.js';
 import { env } from '../env.js';
 
@@ -251,6 +252,25 @@ export async function studentRoutes(app: FastifyInstance) {
       );
     }
     return ok(reply, result);
+  });
+
+  /** 站内通知中心：考前提醒、成绩发布/更正等，仅本人可见 */
+  app.get('/api/v1/student/notifications', async (req, reply) => {
+    const actor = await requireStudent(req);
+    const query = req.query as { limit?: string };
+    const limit = query.limit ? Number(query.limit) : 50;
+    return ok(reply, await listNotifications(actor.studentId, Number.isFinite(limit) ? limit : 50));
+  });
+
+  app.post('/api/v1/student/notifications/read-all', async (req, reply) => {
+    const actor = await requireStudent(req);
+    return ok(reply, await markAllNotificationsRead(actor.studentId));
+  });
+
+  app.post('/api/v1/student/notifications/:notificationId/read', async (req, reply) => {
+    const actor = await requireStudent(req);
+    const { notificationId } = req.params as { notificationId: string };
+    return ok(reply, await markNotificationRead(actor.studentId, notificationId));
   });
 
   app.get('/api/v1/student/exams/:examId/result', async (req, reply) => {

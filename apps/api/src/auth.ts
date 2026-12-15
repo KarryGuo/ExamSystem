@@ -130,19 +130,34 @@ export interface StaffActor {
   role: 'teacher' | 'school_admin' | 'super_admin';
   name: string;
   schoolId: string;
+  mustChangePassword: boolean;
 }
 
-export async function requireStaff(request: FastifyRequest, roles?: string[]): Promise<StaffActor> {
+export async function requireStaff(
+  request: FastifyRequest,
+  roles?: string[],
+  opts: { allowPasswordChange?: boolean } = {},
+): Promise<StaffActor> {
   const session = await readSession(request);
   if (!session || session.subject_type !== 'staff') throw errors.unauthorized();
-  const user = await one<{ id: string; role: string; name: string; school_id: string; status: string }>(
-    'SELECT id, role, name, school_id, status FROM users WHERE id = $1',
+  const user = await one<{ id: string; role: string; name: string; school_id: string; status: string; must_change_password: boolean }>(
+    'SELECT id, role, name, school_id, status, must_change_password FROM users WHERE id = $1',
     [session.subject_id],
   );
   if (!user || user.status !== 'active') throw errors.unauthorized();
   if (roles && roles.length > 0 && !roles.includes(user.role)) throw errors.forbidden();
+  // 首次登录 / 管理员重置密码后，未改密前只允许访问改密接口
+  if (user.must_change_password && !opts.allowPasswordChange) {
+    throw new AppError('PASSWORD_CHANGE_REQUIRED', 403, '首次登录请先修改密码');
+  }
   checkCsrf(request);
-  return { id: user.id, role: user.role as StaffActor['role'], name: user.name, schoolId: user.school_id };
+  return {
+    id: user.id,
+    role: user.role as StaffActor['role'],
+    name: user.name,
+    schoolId: user.school_id,
+    mustChangePassword: user.must_change_password,
+  };
 }
 
 export interface StudentActor {

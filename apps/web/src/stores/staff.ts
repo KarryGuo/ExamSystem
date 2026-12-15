@@ -7,6 +7,7 @@ export interface StaffUser {
   name: string;
   role: 'teacher' | 'school_admin' | 'super_admin';
   schoolId?: string;
+  mustChangePassword?: boolean;
 }
 
 export const useStaffStore = defineStore('staff', () => {
@@ -22,6 +23,8 @@ export const useStaffStore = defineStore('staff', () => {
     return '';
   });
   const homePath = computed(() => (isAdmin.value ? '/admin' : '/teacher/exams'));
+  const requiresPasswordChange = computed(() => Boolean(user.value?.mustChangePassword));
+  const postLoginPath = computed(() => (requiresPasswordChange.value ? '/staff/change-password' : homePath.value));
 
   async function ensure(force = false): Promise<StaffUser | null> {
     if (loaded.value && !force) return user.value;
@@ -55,5 +58,5 @@ export const useStaffStore = defineStore('staff', () => {
     loaded.value = true;
   }
 
-  return { user, loaded, loading, isAdmin, roleLabel, homePath, ensure, login, logout };
+  return { user, loaded, loading, isAdmin, roleLabel, homePath, requiresPasswordChange, postLoginPath, ensure, login, logout };
 });

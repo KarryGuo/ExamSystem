@@ -5,6 +5,7 @@ import { TYPE_LABEL } from '@exam/shared';
 import { ApiError, errorMessage, formatDateTime, request } from '../../lib/api';
 import { useStudentStore } from '../../stores/student';
 import AppModal from '../../components/AppModal.vue';
+import StudentNotifyLink from '../../components/StudentNotifyLink.vue';
 import StatusTag from '../../components/StatusTag.vue';
 import { useUiStore } from '../../stores/ui';
 
@@ -126,6 +127,7 @@ function objectionStatusLabel(status: string) {
       <div class="wordmark"><b>考试系统</b><span>RESULT</span></div>
       <span class="exam-name"><b>{{ result?.title ?? store.exam?.title ?? '成绩' }}</b></span>
       <div class="spacer" />
+      <StudentNotifyLink />
       <div class="cand"><span class="n">{{ store.candidate?.name }}</span><span class="t">{{ store.candidate?.ticketNo }}</span></div>
     </header>
 

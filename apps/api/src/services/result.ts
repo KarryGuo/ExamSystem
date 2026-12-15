@@ -556,6 +556,13 @@ export async function adjustResult(opts: {
   if (!opts.reason || opts.reason.trim().length < 2) throw errors.validation('请填写改分原因');
   return tx(async (client) => {
     const exam = await getExam(opts.examId, client);
+    const version = await one<{ full_score: number }>('SELECT full_score FROM paper_versions WHERE id = $1', [
+      exam.paper_version_id,
+    ], client);
+    const fullScore = Number(version?.full_score ?? 0);
+    if (!Number.isFinite(opts.totalScore) || opts.totalScore < 0 || opts.totalScore > fullScore) {
+      throw errors.validation(`总分需在 0~${fullScore} 之间`);
+    }
     const attempt = await one<Row>('SELECT * FROM attempts WHERE id = $1 AND exam_id = $2', [opts.attemptId, opts.examId], client);
     if (!attempt) throw errors.notFound('答卷不存在');
     const latest = await one<Row>(
@@ -563,8 +570,30 @@ export async function adjustResult(opts: {
       [opts.attemptId],
       client,
     );
-    if (!latest) throw errors.conflict('RESULT_NOT_PUBLISHED', '成绩尚未发布，无法改分');
-    if (!Number.isFinite(opts.totalScore) || opts.totalScore < 0) throw errors.validation('总分不合法');
+    // 发布前：直接改 attempt 总分，发布时以该分数生成 v1 成绩
+    if (!latest) {
+      if (!['submitted', 'auto_submitted', 'forced_submitted'].includes(attempt.status)) {
+        throw errors.conflict('ATTEMPT_LOCKED', '该答卷尚未交卷，无法改分');
+      }
+      if (attempt.grade_status === 'published') {
+        throw errors.conflict('RESULT_VERSION_MISSING', '成绩状态异常，请刷新后重试');
+      }
+      await client.query('UPDATE attempts SET total_score = $2 WHERE id = $1', [opts.attemptId, opts.totalScore]);
+      await auditInTx(client, {
+        schoolId: exam.school_id,
+        actorId: opts.actorId,
+        actorRole: opts.actorRole,
+        action: 'result.adjust_prepublish',
+        objectType: 'attempt',
+        objectId: opts.attemptId,
+        examId: opts.examId,
+        ip: opts.ip,
+        requestId: opts.requestId,
+        before: { totalScore: attempt.total_score === null ? null : Number(attempt.total_score) },
+        after: { totalScore: opts.totalScore, reason: opts.reason },
+      });
+      return { prePublish: true, resultId: null, version: 0, totalScore: opts.totalScore };
+    }
     const id = uuidv7();
     await insert(
       'exam_results',

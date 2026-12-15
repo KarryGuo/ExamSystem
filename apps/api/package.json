@@ -15,7 +15,9 @@
     "db:seed": "tsx src/seed.ts",
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
-    "test:integration": "vitest run tests/integration --no-file-parallelism"
+    "test:integration": "vitest run tests/integration --no-file-parallelism",
+    "e2e:setup": "tsx e2e/setup.mts",
+    "test:e2e": "node e2e/run.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.717.0",

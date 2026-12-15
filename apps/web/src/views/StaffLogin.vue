@@ -15,7 +15,7 @@ const loading = ref(false);
 
 onMounted(async () => {
   const user = await staff.ensure();
-  if (user) router.replace((route.query.next as string) || staff.homePath);
+  if (user) router.replace(user.mustChangePassword ? '/staff/change-password' : (route.query.next as string) || staff.homePath);
 });
 
 async function submit() {
@@ -27,6 +27,10 @@ async function submit() {
   loading.value = true;
   try {
     const user = await staff.login(loginName.value.trim(), password.value);
+    if (user.mustChangePassword) {
+      router.replace({ path: '/staff/change-password', query: { next: route.query.next as string | undefined } });
+      return;
+    }
     const next = (route.query.next as string) || (user.role === 'teacher' ? '/teacher/exams' : '/admin');
     router.replace(next);
   } catch (err) {

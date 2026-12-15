@@ -4,13 +4,13 @@ import { computeWindows, NOTICE_VERSION, AI_NOTICE_VERSION, type ResultVisibilit
 import { one, q } from '../db.js';
 import { env } from '../env.js';
 import { errors, ok } from '../http/errors.js';
-import { setSessionCookies, readSession, clearSessionCookies } from '../auth.js';
+import { setSessionCookies, readSession, clearSessionCookies, requireStaff } from '../auth.js';
 import { admit } from '../services/admission.js';
 import { getExam, getPolicy, lateEntryCutoff, runtimeExamStatus } from '../services/common.js';
 import { normalizeVisibility } from '../services/result.js';
 import { verifyLocal } from '../storage.js';
 import { storage } from '../storage.js';
-import { verifyPassword } from '../password.js';
+import { verifyPassword, hashPassword } from '../password.js';
 import { insert, uuidv7 } from '../db.js';
 import { auditInTx } from '../audit.js';
 import { tx } from '../db.js';
@@ -243,9 +243,56 @@ export async function publicRoutes(app: FastifyInstance) {
   app.get('/api/v1/staff/auth/me', async (req, reply) => {
     const session = await readSession(req);
     if (!session || session.subject_type !== 'staff') throw errors.unauthorized();
-    const user = await one('SELECT id, name, role, school_id FROM users WHERE id = $1', [session.subject_id]);
+    const user = await one<{ id: string; name: string; role: string; school_id: string; must_change_password: boolean }>(
+      'SELECT id, name, role, school_id, must_change_password FROM users WHERE id = $1',
+      [session.subject_id],
+    );
     if (!user) throw errors.unauthorized();
-    return ok(reply, { user: { id: user.id, name: user.name, role: user.role, schoolId: user.school_id } });
+    return ok(reply, {
+      user: {
+        id: user.id,
+        name: user.name,
+        role: user.role,
+        schoolId: user.school_id,
+        mustChangePassword: user.must_change_password,
+      },
+    });
+  });
+
+  /** 修改本账号密码；首次登录/重置后必须调用后才能进入业务页面 */
+  app.post('/api/v1/staff/auth/change-password', async (req, reply) => {
+    const actor = await requireStaff(req, undefined, { allowPasswordChange: true });
+    const body = z
+      .object({
+        currentPassword: z.string().min(1).max(200),
+        newPassword: z.string().min(8).max(200),
+      })
+      .parse(req.body);
+    const user = await one<{ password_hash: string | null }>('SELECT password_hash FROM users WHERE id = $1', [actor.id]);
+    if (!user || !verifyPassword(body.currentPassword, user.password_hash)) {
+      throw errors.validation('当前密码不正确');
+    }
+    if (verifyPassword(body.newPassword, user.password_hash)) {
+      throw errors.validation('新密码不能与当前密码相同');
+    }
+    await q('UPDATE users SET password_hash = $2, must_change_password = false WHERE id = $1', [
+      actor.id,
+      hashPassword(body.newPassword),
+    ]);
+    await tx(async (client) => {
+      await auditInTx(client, {
+        schoolId: actor.schoolId,
+        actorId: actor.id,
+        actorRole: actor.role,
+        action: 'auth.password_change',
+        objectType: 'user',
+        objectId: actor.id,
+        ip: req.ip,
+        userAgent: req.headers['user-agent'] ?? null,
+        requestId: req.id,
+      });
+    });
+    return ok(reply, { mustChangePassword: false });
   });
 
   app.post('/api/v1/staff/auth/logout-all', async (req, reply) => {
